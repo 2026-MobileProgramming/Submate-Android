@@ -51,7 +51,6 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:padding="32dp"
-            android:text="@string/report_usage_no_records"
             android:textColor="@color/gray500"
             android:textAppearance="@style/ReportText_Caption"
             android:visibility="gone" />

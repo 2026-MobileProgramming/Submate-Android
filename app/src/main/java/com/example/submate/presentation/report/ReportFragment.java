@@ -992,16 +992,16 @@ public class ReportFragment extends Fragment {
 
             // 사용량 목록 대신 데이터 없음 안내 표시
             rvUsageReport.setVisibility(View.GONE);
-            tvUsageEmpty.setVisibility(View.VISIBLE);
-            int message = R.string.report_usage_no_records;
+            String message = "해당 월의 사용량 데이터가 없어요.";
             if (report == null) {
-                message = R.string.report_usage_loading;
+                message = "사용량을 불러오는 중이에요.";
             } else if (report.queryFailed) {
-                message = R.string.report_usage_unavailable;
+                message = "사용량을 불러올 수 없어요.";
             } else if (report.unlinkedSubscriptionCount > 0 && report.packagesWithoutRecords == 0) {
-                message = R.string.report_usage_no_linked_apps;
+                message = "등록한 구독에 연결된 앱이 없어요.";
             }
             tvUsageEmpty.setText(message);
+            tvUsageEmpty.setVisibility(View.VISIBLE);
 
             // 경고 카드는 숨김
             layoutUsageWarningCard.setVisibility(View.GONE);
@@ -1026,11 +1026,11 @@ public class ReportFragment extends Fragment {
         layoutUsageWarningCard.setVisibility(hasLowUsage ? View.VISIBLE : View.GONE);
         if (hasLowUsage) {
             String lastServiceName = lowUsageServiceNames.get(lowUsageServiceNames.size() - 1);
-            tvUsageWarningMessage.setText(getString(
-                    R.string.report_low_usage_message,
+            tvUsageWarningMessage.setText(
                     android.text.TextUtils.join(", ", lowUsageServiceNames)
                             + getObjectParticle(lastServiceName)
-            ));
+                            + " 한달동안 거의 사용하지 않았어요.\n구독 유지 여부를 다시 한번 확인해보세요."
+            );
         }
         rvUsageReport.setVisibility(View.VISIBLE);
         tvUsageEmpty.setVisibility(View.GONE);

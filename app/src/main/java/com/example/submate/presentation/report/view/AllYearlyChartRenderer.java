@@ -51,7 +51,11 @@ public class AllYearlyChartRenderer {
         }
 
         int projectionColor = context.getColor(R.color.pri200);
-        addColumn(context, chartLayout, context.getString(R.string.report_year_projection, currentYear),
+        String projectionLabel = String.format(
+                context.getResources().getConfiguration().getLocales().get(0),
+                "%d 예상 구독료", currentYear
+        );
+        addColumn(context, chartLayout, projectionLabel,
                 projectedExpense, maxExpense, projectionColor, projectionColor, true);
     }
 
@@ -117,7 +121,8 @@ public class AllYearlyChartRenderer {
         barArea.addView(bar, barParams);
         // 막대 클릭 시 지출 금액 팝업 표시
         bar.setContentDescription(
-                context.getString(R.string.report_year_expense_description, label, amount)
+                String.format(context.getResources().getConfiguration().getLocales().get(0),
+                        "%s, %,d원", label, amount)
         );
         bar.setOnClickListener(v -> showExpensePopup(context, bar, amount));
 
