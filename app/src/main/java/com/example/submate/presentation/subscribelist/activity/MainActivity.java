@@ -156,6 +156,8 @@ public class MainActivity extends AppCompatActivity {
         }
         if (layoutId == R.layout.setting_list) {
             bindSubscribeListLink();
+            bindUserInfo(settingViewModel.getUserInfo().getValue());
+            settingViewModel.loadMyInfo();
         }
         if (layoutId == R.layout.setting_contact) {
             bindContactEmailCopy();
@@ -275,6 +277,9 @@ public class MainActivity extends AppCompatActivity {
         setTextIfVisible(R.id.account_nickname, user.getNickname() + " 님");
         setTextIfVisible(R.id.account_email, user.getEmail());
         setTextIfVisible(R.id.nickname_email, user.getEmail());
+        setTextIfVisible(R.id.setting_subscribing_count, String.valueOf(user.getSubscribingCount()));
+        setTextIfVisible(R.id.setting_free_trial_count, String.valueOf(user.getFreeTrialCount()));
+        setTextIfVisible(R.id.setting_cancel_scheduled_count, String.valueOf(user.getCancelScheduledCount()));
         View nicknameEdit = findViewById(R.id.nickname_edit);
         // 닉네임을 입력하는 중에는 표시용 닉네임을 덮어쓰지 않습니다.
         if (nicknameEdit == null || nicknameEdit.getVisibility() != View.VISIBLE) {

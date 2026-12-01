@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/appwhite"
@@ -17,15 +18,15 @@
         android:orientation="horizontal">
 
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="5" android:textColor="@color/appblack" style="@style/typo_title_b1" />
+            <TextView android:id="@+id/setting_subscribing_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" tools:text="5" android:textColor="@color/appblack" style="@style/typo_title_b1" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="구독중" android:textColor="@color/gray600" style="@style/typo_body_m2" />
         </LinearLayout>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1" android:textColor="@color/appblack" style="@style/typo_title_b1" />
+            <TextView android:id="@+id/setting_free_trial_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" tools:text="1" android:textColor="@color/appblack" style="@style/typo_title_b1" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="무료체험" android:textColor="@color/gray600" style="@style/typo_body_m2" />
         </LinearLayout>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1" android:textColor="@color/appblack" style="@style/typo_title_b1" />
+            <TextView android:id="@+id/setting_cancel_scheduled_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" tools:text="1" android:textColor="@color/appblack" style="@style/typo_title_b1" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="해지예정" android:textColor="@color/gray600" style="@style/typo_body_m2" />
         </LinearLayout>
     </LinearLayout>
