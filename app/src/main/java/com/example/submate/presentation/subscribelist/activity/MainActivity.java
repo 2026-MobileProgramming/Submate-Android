@@ -26,10 +26,13 @@ import com.example.submate.core.util.ClipboardUtil;
 import com.example.submate.core.util.CommonToast;
 import com.example.submate.core.util.UsageStatsUtil;
 import com.example.submate.data.dto.user.UserMeResponse;
+import com.example.submate.domain.model.NotificationSettings;
+import com.example.submate.domain.model.NotificationType;
 import com.example.submate.presentation.calendar.fragment.CalendarFragment;
 import com.example.submate.presentation.common.dialog.NotificationDialogManager;
 import com.example.submate.presentation.subscribelist.fragment.SubscribeListFragment;
 import com.example.submate.presentation.report.ReportFragment;
+import com.example.submate.presentation.setting.viewmodel.NotificationSettingViewModel;
 import com.example.submate.presentation.setting.viewmodel.SettingViewModel;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -52,6 +55,7 @@ public class MainActivity extends AppCompatActivity {
 
     private int selectedTabId;
     private SettingViewModel settingViewModel;
+    private NotificationSettingViewModel notificationSettingViewModel;
     private NotificationDialogManager notificationDialogManager;
 
     @Override
@@ -62,6 +66,8 @@ public class MainActivity extends AppCompatActivity {
         notificationDialogManager = new NotificationDialogManager(this, this::setToggleValue);
         settingViewModel = new ViewModelProvider(this).get(SettingViewModel.class);
         settingViewModel.getUserInfo().observe(this, this::bindUserInfo);
+        notificationSettingViewModel = new ViewModelProvider(this).get(NotificationSettingViewModel.class);
+        notificationSettingViewModel.getSettings().observe(this, this::bindNotificationValues);
         settingViewModel.getErrorMessage().observe(this, message -> {
             if (message != null) {
                 CommonToast.show(this, message);
@@ -378,12 +384,47 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.notification_payment).setOnClickListener(v -> notificationDialogManager.showCommonNotificationDialog("결제일 알림", R.id.notification_payment_value));
         findViewById(R.id.notification_expiring).setOnClickListener(v -> notificationDialogManager.showCommonNotificationDialog("해지예정 구독 알림", R.id.notification_expiring_value));
         findViewById(R.id.notification_trial).setOnClickListener(v -> notificationDialogManager.showCommonNotificationDialog("무료체험 종료 알림", R.id.notification_trial_value));
+        bindNotificationValues(notificationSettingViewModel.getSettings().getValue());
     }
 
-    private void setToggleValue(int viewId, String value, int colorId) {
-        android.widget.TextView valueView = findViewById(viewId);
-        valueView.setText(value);
-        valueView.setTextColor(getColor(colorId));
+    /** 모달에서 고른 값을 화면에 반영하고 DataStore에 저장합니다. */
+    private void setToggleValue(int valueViewId, boolean enabled) {
+        showToggleValue(valueViewId, enabled);
+        NotificationType type = notificationTypeOf(valueViewId);
+        if (type != null) {
+            notificationSettingViewModel.setEnabled(type, enabled);
+        }
+    }
+
+    /** DataStore에 저장된 알림 설정 값을 알림 설정 화면에 채웁니다. */
+    private void bindNotificationValues(NotificationSettings settings) {
+        if (settings == null || findViewById(R.id.notification_push_value) == null) {
+            return;
+        }
+        showToggleValue(R.id.notification_push_value, settings.isEnabled(NotificationType.PUSH));
+        showToggleValue(R.id.notification_payment_value, settings.isEnabled(NotificationType.PAYMENT));
+        showToggleValue(R.id.notification_expiring_value, settings.isEnabled(NotificationType.EXPIRING));
+        showToggleValue(R.id.notification_trial_value, settings.isEnabled(NotificationType.TRIAL));
+    }
+
+    private void showToggleValue(int valueViewId, boolean enabled) {
+        TextView valueView = findViewById(valueViewId);
+        if (valueView == null) {
+            return;
+        }
+        boolean isPush = valueViewId == R.id.notification_push_value;
+        String onText = isPush ? "동의" : "ON";
+        String offText = isPush ? "거부" : "OFF";
+        valueView.setText(enabled ? onText : offText);
+        valueView.setTextColor(getColor(enabled ? R.color.pri800 : R.color.error500));
+    }
+
+    private NotificationType notificationTypeOf(int valueViewId) {
+        if (valueViewId == R.id.notification_push_value) return NotificationType.PUSH;
+        if (valueViewId == R.id.notification_payment_value) return NotificationType.PAYMENT;
+        if (valueViewId == R.id.notification_expiring_value) return NotificationType.EXPIRING;
+        if (valueViewId == R.id.notification_trial_value) return NotificationType.TRIAL;
+        return null;
     }
 
     /** 구독 목록 탭은 Fragment로 보여줍니다. */
