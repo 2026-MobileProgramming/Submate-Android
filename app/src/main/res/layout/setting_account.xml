@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/appwhite"
@@ -34,15 +35,16 @@
                 android:id="@+id/account_nickname"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="쥐이카와 님"
+                tools:text="쥐이카와 님"
                 android:textColor="@color/appblack"
                 style="@style/typo_body_m1" />
 
             <TextView
+                android:id="@+id/account_email"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:text="20220201@sungshin.ac.kr"
+                tools:text="20220201@sungshin.ac.kr"
                 android:textColor="@color/gray600"
                 style="@style/typo_body_m3" />
         </LinearLayout>

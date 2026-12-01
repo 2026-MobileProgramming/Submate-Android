@@ -20,14 +20,17 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import com.example.submate.R;
 import com.example.submate.core.util.ClipboardUtil;
 import com.example.submate.core.util.CommonToast;
 import com.example.submate.core.util.UsageStatsUtil;
+import com.example.submate.data.dto.user.UserMeResponse;
 import com.example.submate.presentation.calendar.fragment.CalendarFragment;
 import com.example.submate.presentation.common.dialog.NotificationDialogManager;
 import com.example.submate.presentation.subscribelist.fragment.SubscribeListFragment;
 import com.example.submate.presentation.report.ReportFragment;
+import com.example.submate.presentation.setting.viewmodel.SettingViewModel;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
@@ -48,7 +51,7 @@ public class MainActivity extends AppCompatActivity {
     };
 
     private int selectedTabId;
-    private String currentNickname = "쥐이카와";
+    private SettingViewModel settingViewModel;
     private NotificationDialogManager notificationDialogManager;
 
     @Override
@@ -57,6 +60,14 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
         notificationDialogManager = new NotificationDialogManager(this, this::setToggleValue);
+        settingViewModel = new ViewModelProvider(this).get(SettingViewModel.class);
+        settingViewModel.getUserInfo().observe(this, this::bindUserInfo);
+        settingViewModel.getErrorMessage().observe(this, message -> {
+            if (message != null) {
+                CommonToast.show(this, message);
+                settingViewModel.clearErrorMessage();
+            }
+        });
         for (int tabId : TAB_IDS) {
             findViewById(tabId).setOnClickListener(v -> selectTab(tabId));
         }
@@ -122,6 +133,7 @@ public class MainActivity extends AppCompatActivity {
         LayoutInflater.from(this).inflate(layoutId, container, true);
         if (layoutId == R.layout.screen_setting) {
             bindSettingMenu();
+            settingViewModel.loadMyInfo();
         }
     }
 
@@ -149,8 +161,9 @@ public class MainActivity extends AppCompatActivity {
             bindContactEmailCopy();
         }
         if (layoutId == R.layout.setting_account) {
-            ((android.widget.TextView) findViewById(R.id.account_nickname)).setText(currentNickname + " 님");
             findViewById(R.id.account_edit_nickname).setOnClickListener(v -> showNicknameEdit());
+            bindUserInfo(settingViewModel.getUserInfo().getValue());
+            settingViewModel.loadMyInfo();
         }
         if (layoutId == R.layout.setting_access) {
             bindUsageAccess();
@@ -224,9 +237,10 @@ public class MainActivity extends AppCompatActivity {
         LayoutInflater.from(this).inflate(R.layout.setting_acount_nickname, container, true);
         findViewById(R.id.common_sub_header).setOnClickListener(v -> showSettingDetail(R.layout.setting_account, "계정"));
         ((android.widget.TextView) findViewById(R.id.common_sub_header_title)).setText("계정");
+        String currentNickname = getCurrentNickname();
         ((android.widget.EditText) findViewById(R.id.nickname_edit)).setText(currentNickname);
         ((android.widget.EditText) findViewById(R.id.nickname_edit)).setSelection(currentNickname.length());
-        ((android.widget.TextView) findViewById(R.id.nickname_display)).setText(currentNickname + " 님");
+        bindUserInfo(settingViewModel.getUserInfo().getValue());
         findViewById(R.id.nickname_display).setOnClickListener(v -> beginNicknameEdit());
         findViewById(R.id.nickname_edit_icon).setOnClickListener(v -> beginNicknameEdit());
         View.OnClickListener returnToAccount = v -> showSettingDetail(R.layout.setting_account, "계정");
@@ -234,11 +248,45 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.nickname_save).setOnClickListener(v -> {
             android.widget.EditText nicknameEdit = findViewById(R.id.nickname_edit);
             String nickname = nicknameEdit.getText().toString().trim();
-            if (!nickname.isEmpty()) {
-                currentNickname = nickname;
+            if (nickname.equals(getCurrentNickname())) {
+                showSettingDetail(R.layout.setting_account, "계정");
+                return;
             }
-            showSettingDetail(R.layout.setting_account, "계정");
+            settingViewModel.updateNickname(nickname, () -> {
+                // 저장 중에 다른 화면으로 이동했다면 화면을 바꾸지 않습니다.
+                if (findViewById(R.id.nickname_save) != null) {
+                    CommonToast.show(this, "닉네임이 변경되었습니다");
+                    showSettingDetail(R.layout.setting_account, "계정");
+                }
+            });
         });
+    }
+
+    private String getCurrentNickname() {
+        UserMeResponse user = settingViewModel.getUserInfo().getValue();
+        return user != null && user.getNickname() != null ? user.getNickname() : "";
+    }
+
+    /** 현재 보이는 설정 화면에 GET users/me 결과를 채웁니다. */
+    private void bindUserInfo(UserMeResponse user) {
+        if (user == null) {
+            return;
+        }
+        setTextIfVisible(R.id.account_nickname, user.getNickname() + " 님");
+        setTextIfVisible(R.id.account_email, user.getEmail());
+        setTextIfVisible(R.id.nickname_email, user.getEmail());
+        View nicknameEdit = findViewById(R.id.nickname_edit);
+        // 닉네임을 입력하는 중에는 표시용 닉네임을 덮어쓰지 않습니다.
+        if (nicknameEdit == null || nicknameEdit.getVisibility() != View.VISIBLE) {
+            setTextIfVisible(R.id.nickname_display, user.getNickname() + " 님");
+        }
+    }
+
+    private void setTextIfVisible(int viewId, String text) {
+        TextView view = findViewById(viewId);
+        if (view != null) {
+            view.setText(text);
+        }
     }
 
     private void beginNicknameEdit() {
