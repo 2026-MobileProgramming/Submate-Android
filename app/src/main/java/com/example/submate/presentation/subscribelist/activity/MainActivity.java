@@ -27,8 +27,10 @@ import com.example.submate.domain.model.NotificationSettings;
 import com.example.submate.domain.model.NotificationType;
 import com.example.submate.presentation.calendar.fragment.CalendarFragment;
 import com.example.submate.presentation.common.dialog.NotificationDialogManager;
+import com.example.submate.presentation.common.view.SubmateDialog;
 import com.example.submate.presentation.notification.fragment.NotificationFragment;
 import com.example.submate.presentation.subscribelist.fragment.SubscribeListFragment;
+import com.example.submate.presentation.onboarding.activity.OnboardingActivity;
 import com.example.submate.presentation.report.ReportFragment;
 import com.example.submate.presentation.setting.viewmodel.NotificationSettingViewModel;
 import com.example.submate.presentation.setting.viewmodel.SettingViewModel;
@@ -170,12 +172,30 @@ public class MainActivity extends AppCompatActivity {
         }
         if (layoutId == R.layout.setting_account) {
             findViewById(R.id.account_edit_nickname).setOnClickListener(v -> showNicknameEdit());
+            findViewById(R.id.account_logout).setOnClickListener(v -> showLogoutDialog());
             bindUserInfo(settingViewModel.getUserInfo().getValue());
             settingViewModel.loadMyInfo();
         }
         if (layoutId == R.layout.setting_access) {
             bindUsageAccess();
         }
+    }
+
+    private void showLogoutDialog() {
+        new SubmateDialog(this)
+                .setMessage("로그아웃 하시겠습니까?")
+                .setNegativeButton("취소", null)
+                .setPositiveButton("확인", this::logout)
+                .show();
+    }
+
+    /** 로그아웃 후 뒤로가기로 돌아올 수 없도록 열려 있던 화면을 모두 닫고 로그인 화면으로 이동합니다. */
+    private void logout() {
+        settingViewModel.logout();
+        Intent intent = new Intent(this, OnboardingActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     private void bindUsageAccess() {

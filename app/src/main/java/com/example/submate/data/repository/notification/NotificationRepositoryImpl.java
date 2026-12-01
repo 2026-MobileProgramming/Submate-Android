@@ -86,6 +86,11 @@ public class NotificationRepositoryImpl implements NotificationRepository {
         runOnDb(() -> dao.markAllRead(System.currentTimeMillis()), null);
     }
 
+    @Override
+    public void clear() {
+        runOnDb(dao::deleteAll, null);
+    }
+
     private void save(List<SubscribeResponse> subscriptions) {
         long today = DateUtil.todayEpochDay();
         List<Long> ids = new ArrayList<>();

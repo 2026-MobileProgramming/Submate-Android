@@ -5,6 +5,8 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.submate.data.dto.user.UserMeResponse;
+import com.example.submate.domain.repository.AuthRepository;
+import com.example.submate.domain.repository.NotificationRepository;
 import com.example.submate.domain.repository.ResultCallback;
 import com.example.submate.domain.repository.UserRepository;
 
@@ -18,13 +20,18 @@ public class SettingViewModel extends ViewModel {
     private static final String NICKNAME_PATTERN = "^[가-힣a-zA-Z0-9]{1,8}$";
 
     private final UserRepository userRepository;
+    private final AuthRepository authRepository;
+    private final NotificationRepository notificationRepository;
     private final MutableLiveData<UserMeResponse> userInfo = new MutableLiveData<>();
     private final MutableLiveData<String> errorMessage = new MutableLiveData<>();
     private boolean isUpdatingNickname = false;
 
     @Inject
-    public SettingViewModel(UserRepository userRepository) {
+    public SettingViewModel(UserRepository userRepository, AuthRepository authRepository,
+                            NotificationRepository notificationRepository) {
         this.userRepository = userRepository;
+        this.authRepository = authRepository;
+        this.notificationRepository = notificationRepository;
     }
 
     public LiveData<UserMeResponse> getUserInfo() {
@@ -52,6 +59,12 @@ public class SettingViewModel extends ViewModel {
                 errorMessage.setValue(message);
             }
         });
+    }
+
+    /** 로그인 정보와 이 계정의 알림을 기기에서 지웁니다. */
+    public void logout() {
+        authRepository.logout();
+        notificationRepository.clear();
     }
 
     /** 닉네임을 수정하고, 성공하면 내 정보를 다시 불러온 뒤 onSuccess를 실행합니다. */

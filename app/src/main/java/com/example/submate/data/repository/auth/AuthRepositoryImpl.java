@@ -55,4 +55,9 @@ public class AuthRepositoryImpl implements AuthRepository {
     public void resetPassword(String email, String newPassword, String newPasswordConfirm, ResultCallback<Void> callback) {
         authService.resetPassword(email, newPassword, newPasswordConfirm, callback);
     }
+
+    @Override
+    public void logout() {
+        tokenManager.clearAccessToken();
+    }
 }

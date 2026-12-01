@@ -22,6 +22,9 @@ public abstract class NotificationDao {
     @Query("UPDATE notifications SET isRead = 1, readAt = :now WHERE isRead = 0")
     public abstract void markAllRead(long now);
 
+    @Query("DELETE FROM notifications")
+    public abstract void deleteAll();
+
     /** 날이 바뀌어 문구가 맞지 않게 된 안 읽은 알림을 이전 알림으로 보내고, 남은 일수를 다시 계산합니다. */
     @Transaction
     public void updateForToday(long today, long now) {
