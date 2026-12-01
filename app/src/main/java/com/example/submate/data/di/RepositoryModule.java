@@ -4,6 +4,7 @@ import com.example.submate.data.network.NetworkModule;
 import com.example.submate.data.repository.auth.AuthRepositoryImpl;
 import com.example.submate.data.repository.exchangerate.ExchangeRateRepositoryImpl;
 import com.example.submate.data.repository.installedapp.InstalledAppRepositoryImpl;
+import com.example.submate.data.repository.notification.NotificationSettingRepositoryImpl;
 import com.example.submate.data.repository.subscribelist.SubscribeRepositoryImpl;
 import com.example.submate.data.repository.user.UserRepositoryImpl;
 import com.example.submate.data.service.auth.AuthService;
@@ -20,6 +21,7 @@ import com.example.submate.data.service.user.UserServiceImpl;
 import com.example.submate.domain.repository.AuthRepository;
 import com.example.submate.domain.repository.ExchangeRateRepository;
 import com.example.submate.domain.repository.InstalledAppRepository;
+import com.example.submate.domain.repository.NotificationSettingRepository;
 import com.example.submate.domain.repository.SubscribeRepository;
 import com.example.submate.domain.repository.UserRepository;
 import javax.inject.Provider;
@@ -76,4 +78,8 @@ public abstract class RepositoryModule {
     @Binds
     @Singleton
     public abstract UserRepository bindUserRepository(UserRepositoryImpl implementation);
+
+    @Binds
+    @Singleton
+    public abstract NotificationSettingRepository bindNotificationSettingRepository(NotificationSettingRepositoryImpl implementation);
 }
