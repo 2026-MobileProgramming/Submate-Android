@@ -19,8 +19,8 @@ public abstract class NotificationDao {
     @Query("UPDATE notifications SET isRead = 1, readAt = :now WHERE id = :id AND isRead = 0")
     public abstract void markRead(long id, long now);
 
-    @Query("UPDATE notifications SET isRead = 1, readAt = :now WHERE isRead = 0")
-    public abstract void markAllRead(long now);
+    @Query("UPDATE notifications SET isRead = 1, readAt = :now WHERE id IN (:ids) AND isRead = 0")
+    public abstract void markAllRead(List<Long> ids, long now);
 
     @Query("DELETE FROM notifications")
     public abstract void deleteAll();

@@ -82,8 +82,8 @@ public class NotificationRepositoryImpl implements NotificationRepository {
     }
 
     @Override
-    public void markAllRead() {
-        runOnDb(() -> dao.markAllRead(System.currentTimeMillis()), null);
+    public void markAllRead(List<Long> ids) {
+        runOnDb(() -> dao.markAllRead(ids, System.currentTimeMillis()), null);
     }
 
     @Override

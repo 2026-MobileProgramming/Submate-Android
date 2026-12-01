@@ -14,7 +14,8 @@ public interface NotificationRepository {
 
     void markRead(long id);
 
-    void markAllRead();
+    /** ids에 해당하는 알림을 모두 읽음 처리합니다. */
+    void markAllRead(List<Long> ids);
 
     /** 저장된 알림을 모두 지웁니다. (로그아웃 시 다음 계정에 보이지 않도록) */
     void clear();
