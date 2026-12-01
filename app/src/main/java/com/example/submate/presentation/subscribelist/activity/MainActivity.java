@@ -8,11 +8,8 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.TextView;
-import android.content.res.ColorStateList;
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -30,6 +27,7 @@ import com.example.submate.domain.model.NotificationSettings;
 import com.example.submate.domain.model.NotificationType;
 import com.example.submate.presentation.calendar.fragment.CalendarFragment;
 import com.example.submate.presentation.common.dialog.NotificationDialogManager;
+import com.example.submate.presentation.notification.fragment.NotificationFragment;
 import com.example.submate.presentation.subscribelist.fragment.SubscribeListFragment;
 import com.example.submate.presentation.report.ReportFragment;
 import com.example.submate.presentation.setting.viewmodel.NotificationSettingViewModel;
@@ -46,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String TAG_CALENDAR = "calendar";
     private static final String KEY_SELECTED_TAB = "selected_tab";
     private static final String TAG_REPORT = "report";
+    private static final String TAG_NOTIFICATION = "notification";
     private static final int[] TAB_IDS = {
             R.id.navigation_calendar,
             R.id.navigation_subscribe_list,
@@ -134,6 +133,7 @@ public class MainActivity extends AppCompatActivity {
         removeSubscribeListFragment();
         removeReportFragment();
         removeCalendarFragment();
+        removeNotificationFragment();
         FrameLayout container = findViewById(R.id.tab_container);
         container.removeAllViews();
         LayoutInflater.from(this).inflate(layoutId, container, true);
@@ -321,38 +321,26 @@ public class MainActivity extends AppCompatActivity {
         bindSettingMenu();
     }
 
+    /** 헤더의 알림 버튼을 누르면 알림 화면을 보여줍니다. */
     public void openNotifications() {
         removeSubscribeListFragment();
+        removeReportFragment();
         removeCalendarFragment();
         FrameLayout container = findViewById(R.id.tab_container);
         container.removeAllViews();
-        LayoutInflater.from(this).inflate(R.layout.notification, container, true);
-        findViewById(R.id.notification_header_back).setOnClickListener(v -> showSubscribeList());
-        findViewById(R.id.notification_read_all).setOnClickListener(v -> {
-            markNotificationRead(findViewById(R.id.notification_unread));
-            markNotificationRead(findViewById(R.id.notification_trial));
-        });
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.tab_container, new NotificationFragment(), TAG_NOTIFICATION)
+                .commit();
     }
 
-    private void markNotificationRead(View card) {
-        card.setBackgroundResource(R.drawable.bg_notification_read);
-        markNotificationReadChildren(card, 0);
+    /** 알림 화면에서 뒤로가기를 누르면 알림을 열었던 탭으로 돌아갑니다. */
+    public void closeNotifications() {
+        selectTab(selectedTabId);
     }
 
-    private int markNotificationReadChildren(View view, int textIndex) {
-        if (view instanceof ImageView) {
-            ((ImageView) view).setImageTintList(ColorStateList.valueOf(getColor(R.color.gray600)));
-        } else if (view instanceof TextView) {
-            ((TextView) view).setTextColor(getColor(textIndex == 0 ? R.color.gray500 : R.color.gray400));
-            textIndex++;
-        }
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                textIndex = markNotificationReadChildren(group.getChildAt(i), textIndex);
-            }
-        }
-        return textIndex;
+    /** 알림을 누르면 캘린더 탭으로 이동합니다. */
+    public void openCalendar() {
+        selectTab(R.id.navigation_calendar);
     }
 
     private void bindSubscribeListLink() {
@@ -472,6 +460,13 @@ public class MainActivity extends AppCompatActivity {
 
     private void removeCalendarFragment() {
         Fragment fragment = getSupportFragmentManager().findFragmentByTag(TAG_CALENDAR);
+        if (fragment != null) {
+            getSupportFragmentManager().beginTransaction().remove(fragment).commitNow();
+        }
+    }
+
+    private void removeNotificationFragment() {
+        Fragment fragment = getSupportFragmentManager().findFragmentByTag(TAG_NOTIFICATION);
         if (fragment != null) {
             getSupportFragmentManager().beginTransaction().remove(fragment).commitNow();
         }
