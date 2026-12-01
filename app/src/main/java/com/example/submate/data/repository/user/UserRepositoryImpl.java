@@ -24,4 +24,9 @@ public class UserRepositoryImpl implements UserRepository {
     public void updateNickname(String nickname, ResultCallback<Void> callback) {
         userService.updateNickname(nickname, callback);
     }
+
+    @Override
+    public void deleteMyAccount(ResultCallback<Void> callback) {
+        userService.deleteMyAccount(callback);
+    }
 }

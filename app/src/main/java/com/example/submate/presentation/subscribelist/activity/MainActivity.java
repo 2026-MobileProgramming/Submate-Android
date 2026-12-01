@@ -69,6 +69,12 @@ public class MainActivity extends AppCompatActivity {
         settingViewModel.getUserInfo().observe(this, this::bindUserInfo);
         notificationSettingViewModel = new ViewModelProvider(this).get(NotificationSettingViewModel.class);
         notificationSettingViewModel.getSettings().observe(this, this::bindNotificationValues);
+        settingViewModel.getAccountDeleted().observe(this, deleted -> {
+            if (deleted) {
+                CommonToast.show(this, "회원 탈퇴가 완료되었습니다");
+                moveToLogin();
+            }
+        });
         settingViewModel.getErrorMessage().observe(this, message -> {
             if (message != null) {
                 CommonToast.show(this, message);
@@ -173,6 +179,7 @@ public class MainActivity extends AppCompatActivity {
         if (layoutId == R.layout.setting_account) {
             findViewById(R.id.account_edit_nickname).setOnClickListener(v -> showNicknameEdit());
             findViewById(R.id.account_logout).setOnClickListener(v -> showLogoutDialog());
+            findViewById(R.id.account_withdraw).setOnClickListener(v -> showWithdrawDialog());
             bindUserInfo(settingViewModel.getUserInfo().getValue());
             settingViewModel.loadMyInfo();
         }
@@ -189,9 +196,22 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
-    /** 로그아웃 후 뒤로가기로 돌아올 수 없도록 열려 있던 화면을 모두 닫고 로그인 화면으로 이동합니다. */
+    private void showWithdrawDialog() {
+        new SubmateDialog(this)
+                .setMessage("정말 탈퇴하시겠습니까?")
+                .setWarning("탈퇴하면 모든 정보가 삭제됩니다.")
+                .setNegativeButton("취소", null)
+                .setPositiveButton("탈퇴", settingViewModel::deleteAccount)
+                .show();
+    }
+
     private void logout() {
         settingViewModel.logout();
+        moveToLogin();
+    }
+
+    /** 로그아웃·탈퇴 후 뒤로가기로 돌아올 수 없도록 열려 있던 화면을 모두 닫고 로그인 화면으로 이동합니다. */
+    private void moveToLogin() {
         Intent intent = new Intent(this, OnboardingActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);

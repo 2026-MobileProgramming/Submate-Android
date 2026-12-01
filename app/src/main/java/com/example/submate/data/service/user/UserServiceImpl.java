@@ -45,7 +45,16 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void updateNickname(String nickname, ResultCallback<Void> callback) {
-        api.updateNickname(new NicknameUpdateRequest(nickname)).enqueue(new Callback<Void>() {
+        api.updateNickname(new NicknameUpdateRequest(nickname)).enqueue(voidCallback(callback));
+    }
+
+    @Override
+    public void deleteMyAccount(ResultCallback<Void> callback) {
+        api.deleteMyAccount().enqueue(voidCallback(callback));
+    }
+
+    private Callback<Void> voidCallback(ResultCallback<Void> callback) {
+        return new Callback<Void>() {
             @Override
             public void onResponse(Call<Void> call, Response<Void> response) {
                 if (response.isSuccessful()) {
@@ -59,7 +68,7 @@ public class UserServiceImpl implements UserService {
             public void onFailure(Call<Void> call, Throwable t) {
                 callback.onError(NETWORK_ERROR);
             }
-        });
+        };
     }
 
     private String parseErrorMessage(ResponseBody errorBody, int httpCode) {

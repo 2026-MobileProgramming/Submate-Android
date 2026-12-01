@@ -24,7 +24,9 @@ public class SettingViewModel extends ViewModel {
     private final NotificationRepository notificationRepository;
     private final MutableLiveData<UserMeResponse> userInfo = new MutableLiveData<>();
     private final MutableLiveData<String> errorMessage = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> accountDeleted = new MutableLiveData<>(false);
     private boolean isUpdatingNickname = false;
+    private boolean isDeletingAccount = false;
 
     @Inject
     public SettingViewModel(UserRepository userRepository, AuthRepository authRepository,
@@ -40,6 +42,11 @@ public class SettingViewModel extends ViewModel {
 
     public LiveData<String> getErrorMessage() {
         return errorMessage;
+    }
+
+    /** 회원 탈퇴가 끝나면 true */
+    public LiveData<Boolean> getAccountDeleted() {
+        return accountDeleted;
     }
 
     /** 토스트로 보여준 에러 메시지를 비워서 화면 회전 시 다시 뜨지 않게 합니다. */
@@ -65,6 +72,27 @@ public class SettingViewModel extends ViewModel {
     public void logout() {
         authRepository.logout();
         notificationRepository.clear();
+    }
+
+    /** 서버의 계정을 삭제하고, 성공했을 때만 기기에서 로그아웃합니다. */
+    public void deleteAccount() {
+        if (isDeletingAccount) {
+            return;
+        }
+        isDeletingAccount = true;
+        userRepository.deleteMyAccount(new ResultCallback<Void>() {
+            @Override
+            public void onSuccess(Void result) {
+                logout();
+                accountDeleted.setValue(true);
+            }
+
+            @Override
+            public void onError(String message) {
+                isDeletingAccount = false;
+                errorMessage.setValue(message);
+            }
+        });
     }
 
     /** 닉네임을 수정하고, 성공하면 내 정보를 다시 불러온 뒤 onSuccess를 실행합니다. */
