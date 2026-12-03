@@ -21,6 +21,7 @@ import com.example.submate.presentation.calendar.model.CalendarPayment;
 import com.example.submate.presentation.calendar.model.CalendarUiState;
 import com.example.submate.presentation.calendar.CalendarViewModel;
 import com.example.submate.presentation.calendar.dialog.CalendarDatePickerSheet;
+import com.example.submate.presentation.subscribelist.activity.MainActivity;
 import java.text.NumberFormat;
 import java.util.Calendar;
 import java.util.List;
@@ -76,9 +77,8 @@ public class CalendarFragment extends Fragment {
         view.findViewById(R.id.btn_calendar_next).setOnClickListener(v -> viewModel.showNextMonth());
         view.findViewById(R.id.ll_calendar_month_picker).setOnClickListener(v ->
                 new CalendarDatePickerSheet(requireContext(), viewModel).show());
-        view.findViewById(R.id.btn_calendar_notification).setOnClickListener(v -> {
-            // TODO: 알림 화면 연결
-        });
+        view.findViewById(R.id.btn_calendar_notification).setOnClickListener(v ->
+                ((MainActivity) requireActivity()).openNotifications());
 
         viewModel.getUiState().observe(getViewLifecycleOwner(), this::render);
     }
