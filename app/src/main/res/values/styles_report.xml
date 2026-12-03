@@ -3,7 +3,8 @@
     <dimen name="report_content_horizontal_inset">24dp</dimen>
     <dimen name="report_header_notification_margin">16dp</dimen>
     <dimen name="report_heading1_line_height">33.6sp</dimen>
-    <dimen name="report_category_bar_segment_gap">2dp</dimen>
+    <dimen name="report_category_bar_segment_gap">4dp</dimen>
+    <dimen name="report_monthly_legend_item_gap">16dp</dimen>
 
     <style name="ReportCategoryBar">
         <item name="android:layout_width">match_parent</item>
@@ -34,9 +35,10 @@
     </style>
 
     <style name="report_period_chip" parent="subscribe_filter_chip">
+        <item name="android:background">@drawable/bg_report_period_chip</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">16dp</item>
         <item name="android:textAppearance">@style/ReportText_Body3</item>
-        <item name="android:textSize">@dimen/text_size_body</item>
+        <item name="android:textSize">14sp</item>
     </style>
 </resources>

@@ -76,7 +76,7 @@ public class AnnualExpenseDonutView extends View {
         float centerX = width / 2f;
         float centerY = height / 2f;
 
-        float strokeWidth = dpToPx(13);
+        float strokeWidth = dpToPx(15);
         float radius = Math.min(width, height) / 2f - strokeWidth;
 
         RectF rect = new RectF(

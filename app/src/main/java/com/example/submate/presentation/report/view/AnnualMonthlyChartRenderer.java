@@ -2,14 +2,17 @@
 package com.example.submate.presentation.report.view;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
-import android.widget.PopupWindow;
 import android.widget.TextView;
+
+import androidx.core.widget.TextViewCompat;
 
 import com.example.submate.R;
 import com.google.android.material.textview.MaterialTextView;
@@ -40,6 +43,12 @@ public class AnnualMonthlyChartRenderer {
             maxExpense = Math.max(maxExpense, item.getTotalExpense());
         }
 
+        ColorStateList monthLabelColors = new ColorStateList(
+                new int[][]{{android.R.attr.state_selected}, {}},
+                new int[]{context.getColor(R.color.pastel_red), context.getColor(R.color.gray500)}
+        );
+        TextView[] selectedMonthLabel = new TextView[1];
+
         // 월별 막대 생성
         for (AnnualExpenseData.MonthlyExpense item : monthlyList) {
 
@@ -51,11 +60,10 @@ public class AnnualMonthlyChartRenderer {
 
             LinearLayout.LayoutParams columnParams =
                     new LinearLayout.LayoutParams(
-                            dpToPx(context, 34),
-                            dpToPx(context, 150)
+                            0,
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            1
                     );
-
-            columnParams.setMarginStart(dpToPx(context, 8));
 
             monthColumn.setLayoutParams(columnParams);
 
@@ -66,13 +74,16 @@ public class AnnualMonthlyChartRenderer {
 
             LinearLayout.LayoutParams barParams =
                     new LinearLayout.LayoutParams(
-                            dpToPx(context, 22),
+                            ViewGroup.LayoutParams.MATCH_PARENT,
                             0,
                             1
                     );
 
+            barParams.setMarginStart(dpToPx(context, 5));
+            barParams.setMarginEnd(dpToPx(context, 5));
             bar.setLayoutParams(barParams);
 
+            TextView monthLabel = new MaterialTextView(context);
             int total = item.getTotalExpense();
 
             if (total > 0) {
@@ -92,7 +103,7 @@ public class AnnualMonthlyChartRenderer {
 
                 LinearLayout.LayoutParams stackParams =
                         new LinearLayout.LayoutParams(
-                                dpToPx(context, 22),
+                                ViewGroup.LayoutParams.MATCH_PARENT,
                                 barHeight
                         );
 
@@ -120,7 +131,13 @@ public class AnnualMonthlyChartRenderer {
 
                 // 막대를 누르면 해당 월의 지출 금액 표시
                 stack.setOnClickListener(v -> {
-                    showExpensePopup(
+                    if (selectedMonthLabel[0] != null) {
+                        selectedMonthLabel[0].setSelected(false);
+                    }
+                    monthLabel.setSelected(true);
+                    selectedMonthLabel[0] = monthLabel;
+
+                    ExpenseChartPopup.show(
                             context,
                             stack,
                             item.getTotalExpense()
@@ -131,13 +148,14 @@ public class AnnualMonthlyChartRenderer {
             monthColumn.addView(bar);
 
             // 월 표시
-            TextView monthLabel = new MaterialTextView(context);
-            monthLabel.setText(item.getMonth() + "월");
+            monthLabel.setText(String.valueOf(item.getMonth()));
             monthLabel.setTextAppearance(R.style.ReportText_Caption);
-            monthLabel.setTextColor(
-                    context.getResources().getColor(R.color.gray500)
-            );
+            monthLabel.setTextColor(monthLabelColors);
             monthLabel.setGravity(Gravity.CENTER);
+            monthLabel.setMaxLines(1);
+            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                    monthLabel, 8, 12, 1, TypedValue.COMPLEX_UNIT_SP
+            );
 
             LinearLayout.LayoutParams labelParams =
                     new LinearLayout.LayoutParams(
@@ -145,6 +163,7 @@ public class AnnualMonthlyChartRenderer {
                             dpToPx(context, 20)
                     );
 
+            labelParams.topMargin = dpToPx(context, 6);
             monthLabel.setLayoutParams(labelParams);
 
             monthColumn.addView(monthLabel);
@@ -191,74 +210,6 @@ public class AnnualMonthlyChartRenderer {
         stack.addView(segment);
     }
 
-    // 선택한 월의 지출 금액 팝업 표시
-    private static void showExpensePopup(
-            Context context,
-            View anchor,
-            int expense
-    ) {
-
-        TextView popupText = new MaterialTextView(context);
-
-        popupText.setText(
-                String.format(java.util.Locale.KOREA, "₩%,d", expense)
-        );
-
-        popupText.setTextColor(Color.WHITE);
-        popupText.setTextAppearance(R.style.ReportText_Body4);
-        popupText.setGravity(Gravity.CENTER);
-        popupText.setPadding(
-                dpToPx(context, 16),
-                dpToPx(context, 8),
-                dpToPx(context, 16),
-                dpToPx(context, 8)
-        );
-
-        // 팝업 배경 둥글게
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(Color.rgb(45, 45, 50));
-        background.setCornerRadius(dpToPx(context, 10));
-
-        popupText.setBackground(background);
-
-        PopupWindow popupWindow = new PopupWindow(
-                popupText,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                false
-        );
-
-        popupWindow.setOutsideTouchable(true);
-        popupWindow.setBackgroundDrawable(
-                new GradientDrawable()
-        );
-
-        // 팝업 크기 측정
-        popupText.measure(
-                View.MeasureSpec.makeMeasureSpec(
-                        0, View.MeasureSpec.UNSPECIFIED
-                ),
-                View.MeasureSpec.makeMeasureSpec(
-                        0, View.MeasureSpec.UNSPECIFIED
-                )
-        );
-
-        // 팝업을 막대의 정중앙에 맞춰 표시
-        popupWindow.showAsDropDown(
-                anchor,
-                (anchor.getWidth() - popupText.getMeasuredWidth()) / 2,
-                -anchor.getHeight() - dpToPx(context, 48)
-        );
-
-        // 약 1.5초 후 자동으로 닫기
-        popupText.postDelayed(() -> {
-            if (popupWindow.isShowing()) {
-                popupWindow.dismiss();
-            }
-        }, 1500);
-    }
-
-    // dp를 px로 변환
     private static int dpToPx(Context context, float dp) {
         return (int) (
                 dp * context.getResources()

@@ -2,6 +2,7 @@
 package com.example.submate.presentation.report.adapter;
 
 import android.content.res.ColorStateList;
+import android.text.Layout;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,6 +23,7 @@ public class ExpenseReportAdapter
         extends RecyclerView.Adapter<ExpenseReportAdapter.ExpenseViewHolder> {
 
     private List<ExpenseReportItem> expenseList;
+    private int priceColumnWidth;
 
     // 생성자
     public ExpenseReportAdapter(List<ExpenseReportItem> expenseList) {
@@ -56,9 +58,19 @@ public class ExpenseReportAdapter
         holder.tvExpenseServiceIcon.setText(item.getIconText());
 
         // 구독 금액 (예: ₩5,000)
-        holder.tvExpenseServicePrice.setText(
-                String.format(Locale.KOREA, "₩%,d", item.getPrice())
-        );
+        TextView priceView = holder.tvExpenseServicePrice;
+        if (priceColumnWidth == 0) {
+            priceColumnWidth = holder.minimumPriceWidth;
+            int horizontalPadding = priceView.getPaddingLeft() + priceView.getPaddingRight();
+            for (ExpenseReportItem expense : expenseList) {
+                int textWidth = (int) Math.ceil(
+                        Layout.getDesiredWidth(formatPrice(expense), priceView.getPaint())
+                );
+                priceColumnWidth = Math.max(priceColumnWidth, textWidth + horizontalPadding);
+            }
+        }
+        priceView.setMinWidth(priceColumnWidth);
+        priceView.setText(formatPrice(item));
 
         // 아이콘 배경색
         holder.tvExpenseServiceIcon.setBackgroundTintList(
@@ -87,7 +99,12 @@ public class ExpenseReportAdapter
     public void setExpenseList(List<ExpenseReportItem> newList) {
         expenseList.clear();
         expenseList.addAll(newList);
+        priceColumnWidth = 0;
         notifyDataSetChanged();
+    }
+
+    private static String formatPrice(ExpenseReportItem item) {
+        return String.format(Locale.KOREA, "₩%,d", item.getPrice());
     }
 
     // ViewHolder
@@ -96,6 +113,7 @@ public class ExpenseReportAdapter
         TextView tvExpenseServiceIcon;
         TextView tvExpenseServiceName;
         TextView tvExpenseServicePrice;
+        final int minimumPriceWidth;
         ProgressBar progressExpenseAmount;
 
         public ExpenseViewHolder(@NonNull View itemView) {
@@ -109,6 +127,7 @@ public class ExpenseReportAdapter
 
             tvExpenseServicePrice =
                     itemView.findViewById(R.id.tvExpenseServicePrice);
+            minimumPriceWidth = tvExpenseServicePrice.getMinWidth();
 
             progressExpenseAmount =
                     itemView.findViewById(R.id.progressExpenseAmount);
