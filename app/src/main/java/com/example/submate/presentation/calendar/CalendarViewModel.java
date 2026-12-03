@@ -3,40 +3,59 @@ package com.example.submate.presentation.calendar;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
+import com.example.submate.domain.model.BillingCycle;
+import com.example.submate.domain.model.PaymentItem;
+import com.example.submate.domain.model.SubscribeCategory;
+import com.example.submate.domain.repository.PaymentRepository;
+import com.example.submate.domain.repository.ResultCallback;
+import com.example.submate.presentation.calendar.model.CalendarBillingType;
+import com.example.submate.presentation.calendar.model.CalendarCategory;
 import com.example.submate.presentation.calendar.model.CalendarPayment;
 import com.example.submate.presentation.calendar.model.CalendarUiState;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import javax.inject.Inject;
 import dagger.hilt.android.lifecycle.HiltViewModel;
 
 /** 캘린더 화면의 상태(보고 있는 연/월, 선택한 날짜, 결제 목록)를 관리한다. **/
 @HiltViewModel
 public class CalendarViewModel extends ViewModel {
-    private final MutableLiveData<CalendarUiState> uiState = new MutableLiveData<>();
+    // 서버 결제 내역 조회는 최대 10년까지 가능
+    private static final int PAYMENT_YEARS = 10;
 
+    private final MutableLiveData<CalendarUiState> uiState = new MutableLiveData<>();
+    private final PaymentRepository paymentRepository;
     private final int todayYear;
     private final int todayMonth;
     private final int todayDay;
+    private final int todayKey;
     private final int firstRegisteredOn;
+
+    // 오늘까지 실제로 결제된 내역 (결제 당시 금액 그대로)
+    private List<PaymentItem> paidPayments = Collections.emptyList();
 
     private int year;
     private int month;
     private int selectedDay;
 
     @Inject
-    public CalendarViewModel() {
+    public CalendarViewModel(PaymentRepository paymentRepository) {
+        this.paymentRepository = paymentRepository;
         Calendar today = Calendar.getInstance();
         todayYear = today.get(Calendar.YEAR);
         todayMonth = today.get(Calendar.MONTH);
         todayDay = today.get(Calendar.DAY_OF_MONTH);
+        todayKey = CalendarPayment.dateKey(todayYear, todayMonth, todayDay);
         firstRegisteredOn = findFirstRegisteredOn();
 
         year = todayYear;
         month = todayMonth;
         selectedDay = todayDay;
         publish();
+        loadPayments();
     }
 
     public LiveData<CalendarUiState> getUiState() {
@@ -127,17 +146,69 @@ public class CalendarViewModel extends ViewModel {
         return first;
     }
 
+    private void loadPayments() {
+        String from = (todayYear - PAYMENT_YEARS + 1) + "-01-01";
+        String to = String.format(Locale.US, "%d-%02d-%02d", todayYear, todayMonth + 1, todayDay);
+        paymentRepository.getPayments(from, to, new ResultCallback<List<PaymentItem>>() {
+            @Override
+            public void onSuccess(List<PaymentItem> result) {
+                paidPayments = result;
+                publish();
+            }
+
+            @Override
+            public void onError(String message) {
+                // 지난 결제를 못 불러와도 예정 결제는 그대로 보여준다.
+            }
+        });
+    }
+
     private List<CalendarPayment> paymentsOf(int year, int month) {
-        // TODO: API 연동 시 Repository 에서 해당 월 결제 내역을 받아오도록 변경
-        int lastDay = daysInMonth(year, month);
         List<CalendarPayment> result = new ArrayList<>();
+        addPaidPayments(result, year, month);
+        // TODO: 내일부터는 구독 목록으로 계산하도록 변경
+        int lastDay = daysInMonth(year, month);
         for (CalendarPayment item : CalendarDummyData.getSubscriptions()) {
             if (!item.occursIn(year, month)) continue;
             int day = Math.min(item.getBillingDay(), lastDay);
             if (!item.isRegisteredBy(year, month, day)) continue;
+            if (CalendarPayment.dateKey(year, month, day) <= todayKey) continue;
             result.add(item.withBillingDay(day));
         }
         return result;
+    }
+
+    /** 오늘까지는 결제 내역 API 기록으로 표시 (구독료나 환율이 바뀌어도 그때 금액 그대로) **/
+    private void addPaidPayments(List<CalendarPayment> result, int year, int month) {
+        for (PaymentItem payment : paidPayments) {
+            int key = toDateKey(payment.getPaidDate());
+            if (key > todayKey || key / 100 != monthKey(year, month)) continue;
+            CalendarBillingType type = payment.getBillingCycle() == BillingCycle.YEARLY
+                    ? CalendarBillingType.YEARLY : CalendarBillingType.MONTHLY;
+            result.add(new CalendarPayment(payment.getServiceName(),
+                    toCalendarCategory(payment.getCategory()), type,
+                    (int) payment.getAmountKrw(), key % 100, year, month));
+        }
+    }
+
+    private static CalendarCategory toCalendarCategory(SubscribeCategory category) {
+        if (category == null) return CalendarCategory.ETC;
+        return CalendarCategory.valueOf(category.name());
+    }
+
+    private static int toDateKey(String date) {
+        if (date == null || date.length() < 10) return 0;
+        try {
+            return Integer.parseInt(date.substring(0, 4)) * 10000
+                    + Integer.parseInt(date.substring(5, 7)) * 100
+                    + Integer.parseInt(date.substring(8, 10));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private static int monthKey(int year, int month) {
+        return year * 100 + month + 1;
     }
 
     private void publish() {
