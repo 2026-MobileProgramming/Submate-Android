@@ -2,12 +2,15 @@ package com.example.submate.presentation.calendar;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModel;
 import com.example.submate.domain.model.BillingCycle;
 import com.example.submate.domain.model.PaymentItem;
 import com.example.submate.domain.model.SubscribeCategory;
+import com.example.submate.domain.model.SubscribeItem;
 import com.example.submate.domain.repository.PaymentRepository;
 import com.example.submate.domain.repository.ResultCallback;
+import com.example.submate.domain.repository.SubscribeRepository;
 import com.example.submate.presentation.calendar.model.CalendarBillingType;
 import com.example.submate.presentation.calendar.model.CalendarCategory;
 import com.example.submate.presentation.calendar.model.CalendarPayment;
@@ -27,35 +30,46 @@ public class CalendarViewModel extends ViewModel {
     private static final int PAYMENT_YEARS = 10;
 
     private final MutableLiveData<CalendarUiState> uiState = new MutableLiveData<>();
+    private final SubscribeRepository subscribeRepository;
     private final PaymentRepository paymentRepository;
+    private final Observer<List<SubscribeItem>> subscribeObserver = list -> {
+        subscriptions = list;
+        publish();
+        loadPayments();
+    };
     private final int todayYear;
     private final int todayMonth;
     private final int todayDay;
     private final int todayKey;
-    private final int firstRegisteredOn;
-
+    private List<SubscribeItem> subscriptions = Collections.emptyList();
     // 오늘까지 실제로 결제된 내역 (결제 당시 금액 그대로)
     private List<PaymentItem> paidPayments = Collections.emptyList();
-
     private int year;
     private int month;
     private int selectedDay;
 
     @Inject
-    public CalendarViewModel(PaymentRepository paymentRepository) {
+    public CalendarViewModel(SubscribeRepository subscribeRepository,
+                             PaymentRepository paymentRepository) {
+        this.subscribeRepository = subscribeRepository;
         this.paymentRepository = paymentRepository;
         Calendar today = Calendar.getInstance();
         todayYear = today.get(Calendar.YEAR);
         todayMonth = today.get(Calendar.MONTH);
         todayDay = today.get(Calendar.DAY_OF_MONTH);
         todayKey = CalendarPayment.dateKey(todayYear, todayMonth, todayDay);
-        firstRegisteredOn = findFirstRegisteredOn();
 
         year = todayYear;
         month = todayMonth;
         selectedDay = todayDay;
         publish();
-        loadPayments();
+        subscribeRepository.observeSubscribeList().observeForever(subscribeObserver);
+        subscribeRepository.refresh(null);
+    }
+
+    @Override
+    protected void onCleared() {
+        subscribeRepository.observeSubscribeList().removeObserver(subscribeObserver);
     }
 
     public LiveData<CalendarUiState> getUiState() {
@@ -108,7 +122,7 @@ public class CalendarViewModel extends ViewModel {
     }
 
     public boolean isBeforeFirstRegistration(int year, int month) {
-        return CalendarPayment.dateKey(year, month, 31) < firstRegisteredOn;
+        return CalendarPayment.dateKey(year, month, 31) < firstPaymentKey();
     }
 
     public boolean isFutureYear(int year) {
@@ -138,10 +152,16 @@ public class CalendarViewModel extends ViewModel {
         return calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
     }
 
-    private int findFirstRegisteredOn() {
+    private int firstPaymentKey() {
         int first = Integer.MAX_VALUE;
-        for (CalendarPayment item : CalendarDummyData.getSubscriptions()) {
-            first = Math.min(first, item.getRegisteredOn());
+        for (PaymentItem payment : paidPayments) {
+            int key = toDateKey(payment.getPaidDate());
+            if (key != 0) first = Math.min(first, key);
+        }
+        for (SubscribeItem item : subscriptions) {
+            int key = toDateKey(item.isFreeTrial() ? item.getTrialEndDate() : item.getStartDate());
+            if (key == 0) return 0;
+            first = Math.min(first, key);
         }
         return first;
     }
@@ -166,19 +186,11 @@ public class CalendarViewModel extends ViewModel {
     private List<CalendarPayment> paymentsOf(int year, int month) {
         List<CalendarPayment> result = new ArrayList<>();
         addPaidPayments(result, year, month);
-        // TODO: 내일부터는 구독 목록으로 계산하도록 변경
-        int lastDay = daysInMonth(year, month);
-        for (CalendarPayment item : CalendarDummyData.getSubscriptions()) {
-            if (!item.occursIn(year, month)) continue;
-            int day = Math.min(item.getBillingDay(), lastDay);
-            if (!item.isRegisteredBy(year, month, day)) continue;
-            if (CalendarPayment.dateKey(year, month, day) <= todayKey) continue;
-            result.add(item.withBillingDay(day));
-        }
+        addUpcomingPayments(result, year, month);
         return result;
     }
 
-    /** 오늘까지는 결제 내역 API 기록으로 표시 (구독료나 환율이 바뀌어도 그때 금액 그대로) **/
+    /** 오늘까지는 결제 내역 API 기록으로 표시 (구독료나 환율이 바뀌어도 그때 금액 그대로) */
     private void addPaidPayments(List<CalendarPayment> result, int year, int month) {
         for (PaymentItem payment : paidPayments) {
             int key = toDateKey(payment.getPaidDate());
@@ -189,6 +201,43 @@ public class CalendarViewModel extends ViewModel {
                     toCalendarCategory(payment.getCategory()), type,
                     (int) payment.getAmountKrw(), key % 100, year, month));
         }
+    }
+
+    /** 내일부터는 구독 목록으로 계산 (현재 구독료, 현재 환율 기준) */
+    private void addUpcomingPayments(List<CalendarPayment> result, int year, int month) {
+        for (SubscribeItem item : subscriptions) {
+            int day = upcomingDayIn(item, year, month);
+            if (day == 0) continue;
+            result.add(new CalendarPayment(item.getServiceName(),
+                    toCalendarCategory(item.getCategory()), billingTypeOf(item),
+                    (int) item.getKrwAmount(), day, year, month));
+        }
+    }
+
+    private int upcomingDayIn(SubscribeItem item, int year, int month) {
+        if (item.isFreeTrial()) {
+            int key = toDateKey(item.getTrialEndDate());
+            if (key / 100 != monthKey(year, month)) return 0;
+            if (item.isCanceled() && key > todayKey) return 0;
+            return key % 100;
+        }
+
+        int day = item.getPaymentDayIn(year, month + 1);
+        if (day == 0) return 0;
+        int key = CalendarPayment.dateKey(year, month, day);
+        if (key <= todayKey) return 0;
+        int start = toDateKey(item.getStartDate());
+        if (start != 0 && key < start) return 0;
+
+        int cancel = toDateKey(item.getCancelDate());
+        if (cancel != 0 && key >= cancel) return 0;
+        return day;
+    }
+
+    private static CalendarBillingType billingTypeOf(SubscribeItem item) {
+        if (item.isFreeTrial()) return CalendarBillingType.FREE_TRIAL;
+        return item.getBillingCycle() == BillingCycle.YEARLY
+                ? CalendarBillingType.YEARLY : CalendarBillingType.MONTHLY;
     }
 
     private static CalendarCategory toCalendarCategory(SubscribeCategory category) {
