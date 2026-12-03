@@ -50,7 +50,7 @@ public final class SubscribeItem {
                          SubscribeStatus status, BillingCycle billingCycle,
                          int paymentMonth, int paymentDay,
                          SubscribeCurrency currency, double amount, String memo,
-                         String packageName, String startDate, String cancalDate,
+                         String packageName, String startDate, String cancelDate,
                          String trialEndDate) {
         this.id = id;
         this.category = category;
@@ -64,7 +64,7 @@ public final class SubscribeItem {
         this.memo = memo == null ? "" : memo;
         this.packageName = packageName == null ? "" : packageName;
         this.startDate = startDate;
-        this.cancelDate = cancalDate;
+        this.cancelDate = cancelDate;
         this.trialEndDate = trialEndDate;
     }
 
