@@ -22,8 +22,7 @@ public class AllYearlyChartRenderer {
             Context context,
             LinearLayout chartLayout,
             List<AllExpenseData.YearlyExpense> yearlyList,
-            int currentYear,
-            long projectedExpense
+            int currentYear
     ) {
 
         chartLayout.removeAllViews();
@@ -31,10 +30,13 @@ public class AllYearlyChartRenderer {
         int firstVisibleYearIndex = Math.max(0, yearlyList.size() - 3);
         List<AllExpenseData.YearlyExpense> visibleYears =
                 yearlyList.subList(firstVisibleYearIndex, yearlyList.size());
-        long maxExpense = Math.max(1, projectedExpense);
+        long maxExpense = 1;
 
         for (AllExpenseData.YearlyExpense item : visibleYears) {
             maxExpense = Math.max(maxExpense, item.getAmount());
+            if (item.getYear() == currentYear && item.getExpectedAmount() != null) {
+                maxExpense = Math.max(maxExpense, item.getExpectedAmount());
+            }
         }
 
         int[] barColors = {
@@ -50,7 +52,8 @@ public class AllYearlyChartRenderer {
             int barColor = isCurrentYear ? barColors[2] : barColors[i];
             int labelColor = context.getColor(isCurrentYear ? R.color.pri700 : R.color.gray600);
             addColumn(context, chartLayout, label, item.getAmount(), maxExpense,
-                    barColor, labelColor, isCurrentYear ? projectedExpense : null);
+                    barColor, labelColor, isCurrentYear,
+                    isCurrentYear ? item.getExpectedAmount() : null);
         }
     }
 
@@ -62,6 +65,7 @@ public class AllYearlyChartRenderer {
             long maxExpense,
             int barColor,
             int labelColor,
+            boolean isCurrentYear,
             Long projectedExpense
     ) {
 
@@ -75,7 +79,6 @@ public class AllYearlyChartRenderer {
             columnParams.setMarginStart(dpToPx(context, 14));
         }
 
-        boolean isCurrentYear = projectedExpense != null;
         LinearLayout bars = new LinearLayout(context);
         bars.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         bars.setBaselineAligned(false);
@@ -83,7 +86,7 @@ public class AllYearlyChartRenderer {
         column.addView(bars, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 
         View actualBar = createBar(context, label + " 실제 구독료", amount, maxExpense, barColor, false);
-        if (isCurrentYear) {
+        if (projectedExpense != null) {
             int pairedBarWidth = dpToPx(context, 44);
             bars.addView(actualBar, pairedBarWidth, actualBar.getMinimumHeight());
 

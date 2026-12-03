@@ -6,13 +6,19 @@ import android.os.Looper;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.example.submate.R;
 import com.example.submate.core.util.UsageStatsUtil;
+import com.example.submate.data.dto.report.AllReportResponse;
+import com.example.submate.data.network.ReportApi;
+import com.example.submate.domain.model.SubscribeCategory;
 import com.example.submate.domain.model.SubscribeItem;
 import com.example.submate.domain.repository.ResultCallback;
 import com.example.submate.domain.repository.SubscribeRepository;
 import com.example.submate.domain.repository.InstalledAppRepository;
+import com.example.submate.presentation.report.model.AllExpenseData;
 import com.example.submate.presentation.report.model.UsageReportItem;
 
 import java.util.ArrayList;
@@ -30,13 +36,20 @@ import javax.inject.Inject;
 
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import dagger.hilt.android.qualifiers.ApplicationContext;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 @HiltViewModel
 public class ReportViewModel extends ViewModel {
 
     private final SubscribeRepository repository;
     private final InstalledAppRepository installedAppRepository;
+    private final ReportApi reportApi;
     private final Context appContext;
+    private final MutableLiveData<String> allExpensePeriod = new MutableLiveData<>();
+    private final MutableLiveData<AllExpenseData> allExpense = new MutableLiveData<>();
+    private Call<AllReportResponse> allReportRequest;
     private final MediatorLiveData<MonthlyUsageReport> monthlyUsage = new MediatorLiveData<>();
     private final ExecutorService usageExecutor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -51,11 +64,13 @@ public class ReportViewModel extends ViewModel {
     public ReportViewModel(
             @ApplicationContext Context appContext,
             SubscribeRepository repository,
-            InstalledAppRepository installedAppRepository
+            InstalledAppRepository installedAppRepository,
+            ReportApi reportApi
     ) {
         this.appContext = appContext;
         this.repository = repository;
         this.installedAppRepository = installedAppRepository;
+        this.reportApi = reportApi;
 
         // 구독 목록 관찰
         subscribeList = repository.observeSubscribeList();
@@ -91,6 +106,95 @@ public class ReportViewModel extends ViewModel {
 
     public LiveData<MonthlyUsageReport> getMonthlyUsage() {
         return monthlyUsage;
+    }
+
+    public LiveData<String> getAllExpensePeriod() {
+        return allExpensePeriod;
+    }
+
+    public LiveData<AllExpenseData> getAllExpense() {
+        return allExpense;
+    }
+
+    public void loadAllExpense() {
+        if (allReportRequest != null) {
+            return;
+        }
+
+        allExpensePeriod.setValue(appContext.getString(R.string.report_period_loading));
+        allExpense.setValue(null);
+        allReportRequest = reportApi.getAllReport();
+        allReportRequest.enqueue(new Callback<AllReportResponse>() {
+            @Override
+            public void onResponse(Call<AllReportResponse> call, Response<AllReportResponse> response) {
+                allReportRequest = null;
+                AllReportResponse report = response.body();
+                if (!response.isSuccessful() || report == null) {
+                    showAllExpensePeriodError();
+                    return;
+                }
+
+                allExpense.setValue(toAllExpenseData(report));
+                updateAllExpensePeriod(report.getStartMonth());
+            }
+
+            @Override
+            public void onFailure(Call<AllReportResponse> call, Throwable error) {
+                allReportRequest = null;
+                if (!call.isCanceled()) {
+                    showAllExpensePeriodError();
+                }
+            }
+        });
+    }
+
+    private void updateAllExpensePeriod(String startMonth) {
+        if (startMonth == null || startMonth.trim().isEmpty()) {
+            allExpensePeriod.setValue(appContext.getString(R.string.report_period_empty));
+            return;
+        }
+
+        startMonth = startMonth.trim();
+        if (!startMonth.matches("[0-9]{4}[-.](0[1-9]|1[0-2])")) {
+            showAllExpensePeriodError();
+            return;
+        }
+
+        allExpensePeriod.setValue(appContext.getString(
+                R.string.report_period_from_month, startMonth.replace('-', '.')));
+    }
+
+    private AllExpenseData toAllExpenseData(AllReportResponse report) {
+        List<AllExpenseData.YearlyExpense> years = new ArrayList<>();
+        for (AllReportResponse.Year year : report.getYears()) {
+            years.add(new AllExpenseData.YearlyExpense(
+                    year.year, year.amountKrw, year.expectedAmountKrw));
+        }
+        years.sort(Comparator.comparingInt(AllExpenseData.YearlyExpense::getYear));
+
+        List<AllExpenseData.CategoryExpense> categories = new ArrayList<>();
+        for (AllReportResponse.Category category : report.getCategories()) {
+            categories.add(new AllExpenseData.CategoryExpense(
+                    toSubscribeCategory(category.category), category.amountKrw, category.ratio));
+        }
+
+        return new AllExpenseData(report.getTotalAmountKrw(), report.getSubscriptionCount(),
+                years, categories);
+    }
+
+    private SubscribeCategory toSubscribeCategory(String category) {
+        if (category != null) {
+            for (SubscribeCategory knownCategory : SubscribeCategory.values()) {
+                if (knownCategory.name().equals(category)) {
+                    return knownCategory;
+                }
+            }
+        }
+        return SubscribeCategory.ETC;
+    }
+
+    private void showAllExpensePeriodError() {
+        allExpensePeriod.setValue(appContext.getString(R.string.report_period_error));
     }
 
     public void loadMonthlyUsage(Calendar month) {
@@ -155,6 +259,9 @@ public class ReportViewModel extends ViewModel {
 
     @Override
     protected void onCleared() {
+        if (allReportRequest != null) {
+            allReportRequest.cancel();
+        }
         usageRequestId++;
         usageExecutor.shutdownNow();
         super.onCleared();
@@ -173,21 +280,6 @@ public class ReportViewModel extends ViewModel {
             this.packagesWithoutRecords = packagesWithoutRecords;
             this.queryFailed = queryFailed;
         }
-    }
-
-    public long getExpenseThrough(List<SubscribeItem> items, Calendar endDate) {
-        int year = endDate.get(Calendar.YEAR);
-        int endMonth = endDate.get(Calendar.MONTH) + 1;
-        long total = 0;
-
-        for (int month = 1; month <= endMonth; month++) {
-            int cutoffDay = month == endMonth ? endDate.get(Calendar.DAY_OF_MONTH) : 31;
-            for (SubscribeItem item : getPaidSubscriptionsForMonth(items, year, month, cutoffDay)) {
-                total += item.getKrwAmount();
-            }
-        }
-
-        return total;
     }
 
     // 선택한 월에 결제일이 지난 구독 목록 반환

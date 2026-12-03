@@ -66,6 +66,12 @@ public abstract class NetworkModule {
         return retrofit.create(SubscribeApi.class);
     }
 
+    @Provides
+    @Singleton
+    static ReportApi provideReportApi(Retrofit retrofit) {
+        return retrofit.create(ReportApi.class);
+    }
+
     // 환율 API는 주소가 달라서 Retrofit을 따로 만듭니다.
     @Provides
     @Singleton

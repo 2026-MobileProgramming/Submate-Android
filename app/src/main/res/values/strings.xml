@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">Submate</string>
+    <string name="report_period_from_month">%1$s ~ 현재</string>
+    <string name="report_period_loading">집계 기간을 불러오는 중이에요</string>
+    <string name="report_period_empty">집계 시작 월이 없어요</string>
+    <string name="report_period_error">집계 기간을 불러오지 못했어요</string>
+    <string name="report_all_service_count">구독 서비스 %1$d개</string>
 </resources>

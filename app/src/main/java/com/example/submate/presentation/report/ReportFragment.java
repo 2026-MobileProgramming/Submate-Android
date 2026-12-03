@@ -20,7 +20,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.submate.presentation.report.adapter.UsageReportAdapter;
-import com.example.submate.presentation.report.data.ReportDummyData;
 import com.example.submate.presentation.report.model.AllExpenseData;
 import com.example.submate.presentation.report.model.UsageReportItem;
 import com.example.submate.presentation.report.adapter.ExpenseReportAdapter;
@@ -157,6 +156,8 @@ public class ReportFragment extends Fragment {
         setupUsageReportRecyclerView();
         setupExpenseReportRecyclerView();
         viewModel.getMonthlyUsage().observe(getViewLifecycleOwner(), this::renderUsageReport);
+        viewModel.getAllExpensePeriod().observe(getViewLifecycleOwner(), tvAllExpensePeriod::setText);
+        viewModel.getAllExpense().observe(getViewLifecycleOwner(), this::renderAllExpenseReport);
 
         // 실제 구독 목록 변경 감지
         viewModel.getSubscribeList().observe(
@@ -164,7 +165,6 @@ public class ReportFragment extends Fragment {
                 subscribeItems -> {
                     updateMonthlyExpenseReport(subscribeItems);
                     updateAnnualExpenseReport(subscribeItems);
-                    setupAllYearlyChart(subscribeItems);
                 }
         );
 
@@ -172,10 +172,6 @@ public class ReportFragment extends Fragment {
         updateAnnualExpenseReport(
                 viewModel.getSubscribeList().getValue()
         );
-
-        // 전체 지출 리포트
-        setupAllServiceCount();
-        setupAllCategoryChart();
 
         setupReportTypeButtons();
         setupPeriodButtons();
@@ -397,7 +393,7 @@ public class ReportFragment extends Fragment {
                         ? View.VISIBLE : View.GONE
         );
         if (!isUsageReportSelected && isAll) {
-            setupAllYearlyChart(viewModel.getSubscribeList().getValue());
+            viewModel.loadAllExpense();
         }
         // 전체 탭에서는 기존 월간 이동 영역 숨기기
         layoutReportPeriodNavigation.setVisibility(
@@ -562,59 +558,30 @@ public class ReportFragment extends Fragment {
         );
     }
 
-    private void setupAllYearlyChart(List<SubscribeItem> subscribeItems) {
-
-        Calendar today = Calendar.getInstance();
-        int currentYear = today.get(Calendar.YEAR);
-        List<AllExpenseData.YearlyExpense> yearlyExpenses = new ArrayList<>();
-        for (AllExpenseData.YearlyExpense expense : ReportDummyData.getAllExpenseData().getYearlyExpenses()) {
-            if (expense.getYear() < currentYear) {
-                yearlyExpenses.add(expense);
-            }
+    private void renderAllExpenseReport(AllExpenseData report) {
+        if (report == null) {
+            tvAllTotalExpense.setText(null);
+            tvAllServiceCount.setText(null);
+            layoutAllYearlyChart.removeAllViews();
+            layoutAllCategoryBar.removeAllViews();
+            layoutAllCategoryList.removeAllViews();
+            return;
         }
-        yearlyExpenses.add(new AllExpenseData.YearlyExpense(
-                currentYear, viewModel.getExpenseThrough(subscribeItems, today)
-        ));
 
-        long totalExpense = 0;
-        for (AllExpenseData.YearlyExpense expense : yearlyExpenses) {
-            totalExpense += expense.getAmount();
-        }
-        tvAllTotalExpense.setText(String.format(Locale.KOREA, "₩%,d", totalExpense));
-
-        Calendar yearEnd = (Calendar) today.clone();
-        yearEnd.set(currentYear, Calendar.DECEMBER, 31);
-
+        tvAllTotalExpense.setText(String.format(Locale.KOREA, "₩%,d", report.getTotalExpense()));
+        tvAllServiceCount.setText(getString(R.string.report_all_service_count, report.getServiceCount()));
         AllYearlyChartRenderer.render(
                 requireContext(),
                 layoutAllYearlyChart,
-                yearlyExpenses,
-                currentYear,
-                viewModel.getExpenseThrough(subscribeItems, yearEnd)
+                report.getYearlyExpenses(),
+                Calendar.getInstance().get(Calendar.YEAR)
         );
-    }
-
-    private void setupAllCategoryChart() {
-
-        AllExpenseData allData =
-                ReportDummyData.getAllExpenseData();
-
         AllCategoryChartRenderer.render(
                 requireContext(),
                 layoutAllCategoryBar,
                 layoutAllCategoryList,
-                allData.getCategoryExpenses(),
-                allData.getTotalExpense()
-        );
-    }
-
-    private void setupAllServiceCount() {
-
-        AllExpenseData allData =
-                ReportDummyData.getAllExpenseData();
-
-        tvAllServiceCount.setText(
-                "구독 서비스 " + allData.getServiceCount() + "개"
+                report.getCategoryExpenses(),
+                report.getTotalExpense()
         );
     }
     // 이전/다음 월 또는 연도 이동 설정

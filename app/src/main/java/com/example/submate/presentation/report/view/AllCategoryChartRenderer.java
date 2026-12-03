@@ -28,7 +28,7 @@ public class AllCategoryChartRenderer {
             LinearLayout categoryBar,
             LinearLayout categoryListLayout,
             List<AllExpenseData.CategoryExpense> categoryList,
-            int totalExpense
+            long totalExpense
     ) {
 
         categoryBar.removeAllViews();
@@ -42,13 +42,14 @@ public class AllCategoryChartRenderer {
 
             AllExpenseData.CategoryExpense item = categoryList.get(i);
 
-            int amount = item.getAmount();
+            long amount = item.getAmount();
 
             if (amount <= 0) {
                 continue;
             }
 
-            int percent = Math.round(amount * 100f / totalExpense);
+            Integer ratio = item.getRatio();
+            long percent = ratio != null ? ratio : Math.round(amount * 100.0 / totalExpense);
 
             // 1. 위쪽 비율 막대
             View segment = new View(context);
