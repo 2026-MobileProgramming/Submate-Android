@@ -24,7 +24,7 @@
         android:text="날짜 선택"
         android:textColor="@color/appblack" />
 
-    <!-- 월, 연, 전체 탭 -->
+    <!-- 월, 연 탭 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -52,16 +52,6 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="연"
-            android:textColor="@color/gray500" />
-
-        <TextView
-            android:id="@+id/tv_picker_tab_all"
-            style="@style/typo_body_r1"
-            android:layout_width="0dp"
-            android:layout_height="36dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="전체"
             android:textColor="@color/gray500" />
     </LinearLayout>
 
@@ -121,16 +111,5 @@
         android:layout_marginTop="16dp"
         android:background="@drawable/bg_submate_button"
         android:textColor="@color/appwhite" />
-
-    <!-- 전체 탭  -->
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/sv_picker_overview"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:scrollbars="none"
-        android:visibility="gone">
-        <include layout="@layout/calendar_overview" />
-    </androidx.core.widget.NestedScrollView>
 
 </LinearLayout>
