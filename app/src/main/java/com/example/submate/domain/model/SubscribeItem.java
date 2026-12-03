@@ -33,6 +33,14 @@ public final class SubscribeItem {
     public SubscribeItem(long id, SubscribeCategory category, String serviceName,
                          SubscribeStatus status, BillingCycle billingCycle,
                          int paymentMonth, int paymentDay,
+                         SubscribeCurrency currency, double amount, String memo) {
+        this(id, category, serviceName, status, billingCycle, paymentMonth, paymentDay,
+                currency, amount, memo, "");
+    }
+
+    public SubscribeItem(long id, SubscribeCategory category, String serviceName,
+                         SubscribeStatus status, BillingCycle billingCycle,
+                         int paymentMonth, int paymentDay,
                          SubscribeCurrency currency, double amount, String memo, String packageName) {
         this(id, category, serviceName, status, billingCycle, paymentMonth, paymentDay,
                 currency, amount, memo, packageName, null, null, null);
