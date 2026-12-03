@@ -12,6 +12,8 @@ import androidx.lifecycle.ViewModel;
 import com.example.submate.R;
 import com.example.submate.core.util.UsageStatsUtil;
 import com.example.submate.data.dto.report.AllReportResponse;
+import com.example.submate.data.dto.report.MonthlyReportResponse;
+import com.example.submate.data.dto.report.ReportCategoryResponse;
 import com.example.submate.data.network.ReportApi;
 import com.example.submate.domain.model.SubscribeCategory;
 import com.example.submate.domain.model.SubscribeItem;
@@ -49,6 +51,8 @@ public class ReportViewModel extends ViewModel {
     private final Context appContext;
     private final MutableLiveData<String> allExpensePeriod = new MutableLiveData<>();
     private final MutableLiveData<AllExpenseData> allExpense = new MutableLiveData<>();
+    private final MutableLiveData<MonthlyExpenseState> monthlyExpense = new MutableLiveData<>();
+    private Call<MonthlyReportResponse> monthlyReportRequest;
     private Call<AllReportResponse> allReportRequest;
     private final MediatorLiveData<MonthlyUsageReport> monthlyUsage = new MediatorLiveData<>();
     private final ExecutorService usageExecutor = Executors.newSingleThreadExecutor();
@@ -106,6 +110,55 @@ public class ReportViewModel extends ViewModel {
 
     public LiveData<MonthlyUsageReport> getMonthlyUsage() {
         return monthlyUsage;
+    }
+
+    public LiveData<MonthlyExpenseState> getMonthlyExpense() {
+        return monthlyExpense;
+    }
+
+    public void loadMonthlyExpense(Calendar date) {
+        int year = date.get(Calendar.YEAR);
+        int month = date.get(Calendar.MONTH) + 1;
+        Call<MonthlyReportResponse> previousRequest = monthlyReportRequest;
+        monthlyReportRequest = reportApi.getMonthlyReport(year, month);
+        if (previousRequest != null) {
+            previousRequest.cancel();
+        }
+        monthlyExpense.setValue(new MonthlyExpenseState(null, R.string.report_monthly_loading));
+        monthlyReportRequest.enqueue(new Callback<MonthlyReportResponse>() {
+            @Override
+            public void onResponse(Call<MonthlyReportResponse> call,
+                                   Response<MonthlyReportResponse> response) {
+                MonthlyReportResponse report = response.body();
+                if (response.isSuccessful() && report != null && report.year == year && report.month == month) {
+                    publishMonthlyExpense(call, new MonthlyExpenseState(report, 0));
+                } else {
+                    onFailure(call, null);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<MonthlyReportResponse> call, Throwable error) {
+                publishMonthlyExpense(call, new MonthlyExpenseState(null, R.string.report_monthly_error));
+            }
+        });
+    }
+
+    private void publishMonthlyExpense(Call<MonthlyReportResponse> call, MonthlyExpenseState state) {
+        if (call == monthlyReportRequest && !call.isCanceled()) {
+            monthlyReportRequest = null;
+            monthlyExpense.setValue(state);
+        }
+    }
+
+    static final class MonthlyExpenseState {
+        final MonthlyReportResponse report;
+        final int statusMessage;
+
+        MonthlyExpenseState(MonthlyReportResponse report, int statusMessage) {
+            this.report = report;
+            this.statusMessage = statusMessage;
+        }
     }
 
     public LiveData<String> getAllExpensePeriod() {
@@ -173,7 +226,7 @@ public class ReportViewModel extends ViewModel {
         years.sort(Comparator.comparingInt(AllExpenseData.YearlyExpense::getYear));
 
         List<AllExpenseData.CategoryExpense> categories = new ArrayList<>();
-        for (AllReportResponse.Category category : report.getCategories()) {
+        for (ReportCategoryResponse category : report.getCategories()) {
             categories.add(new AllExpenseData.CategoryExpense(
                     toSubscribeCategory(category.category), category.amountKrw, category.ratio));
         }
@@ -182,7 +235,7 @@ public class ReportViewModel extends ViewModel {
                 years, categories);
     }
 
-    private SubscribeCategory toSubscribeCategory(String category) {
+    static SubscribeCategory toSubscribeCategory(String category) {
         if (category != null) {
             for (SubscribeCategory knownCategory : SubscribeCategory.values()) {
                 if (knownCategory.name().equals(category)) {
@@ -259,6 +312,9 @@ public class ReportViewModel extends ViewModel {
 
     @Override
     protected void onCleared() {
+        if (monthlyReportRequest != null) {
+            monthlyReportRequest.cancel();
+        }
         if (allReportRequest != null) {
             allReportRequest.cancel();
         }

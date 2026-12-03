@@ -15,7 +15,7 @@ public final class AllReportResponse {
     @SerializedName("years")
     private List<Year> years;
     @SerializedName("categories")
-    private List<Category> categories;
+    private List<ReportCategoryResponse> categories;
 
     public String getStartMonth() {
         return startMonth;
@@ -33,7 +33,7 @@ public final class AllReportResponse {
         return years == null ? Collections.emptyList() : years;
     }
 
-    public List<Category> getCategories() {
+    public List<ReportCategoryResponse> getCategories() {
         return categories == null ? Collections.emptyList() : categories;
     }
 
@@ -46,12 +46,4 @@ public final class AllReportResponse {
         public Long expectedAmountKrw;
     }
 
-    public static final class Category {
-        @SerializedName("category")
-        public String category;
-        @SerializedName("amountKrw")
-        public long amountKrw;
-        @SerializedName("ratio")
-        public Integer ratio;
-    }
 }

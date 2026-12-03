@@ -5,4 +5,9 @@
     <string name="report_period_empty">집계 시작 월이 없어요</string>
     <string name="report_period_error">집계 기간을 불러오지 못했어요</string>
     <string name="report_all_service_count">구독 서비스 %1$d개</string>
+    <string name="report_monthly_loading">월별 지출을 불러오는 중이에요</string>
+    <string name="report_monthly_error">월별 지출을 불러오지 못했어요</string>
+    <string name="report_monthly_empty">선택한 달에 결제 내역이 없어요.</string>
+    <string name="report_monthly_same_as_previous">지난달과 동일해요</string>
+    <string name="report_monthly_comparison_prefix">지난달보다</string>
 </resources>

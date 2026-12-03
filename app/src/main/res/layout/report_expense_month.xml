@@ -32,7 +32,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="₩19,375"
             android:textColor="@color/appblack"
             android:textSize="@dimen/text_size_title"
             android:textAppearance="@style/ReportText_SummaryValue" />
@@ -43,7 +42,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="지난달보다 ▲ ₩1,500"
             android:textColor="@color/gray500"
             android:textAppearance="@style/ReportText_Caption" />
 
@@ -52,37 +50,7 @@
             android:id="@+id/layoutMonthlyCategoryBar"
             style="@style/ReportCategoryBar"
             android:layout_marginTop="16dp"
-            android:gravity="center_vertical">
-
-            <View
-                android:id="@+id/viewMonthlyCategoryAi"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0"
-                android:background="@color/pastel_blue" />
-
-            <View
-                android:id="@+id/viewMonthlyCategoryOtt"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0"
-                android:background="@color/pastel_red" />
-
-            <View
-                android:id="@+id/viewMonthlyCategoryFood"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0"
-                android:background="@color/pastel_yellow" />
-
-            <View
-                android:id="@+id/viewMonthlyCategoryEtc"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0"
-                android:background="@color/gray500" />
-
-        </LinearLayout>
+            android:gravity="center_vertical" />
 
         <!-- 카테고리 범례 -->
         <LinearLayout
@@ -91,44 +59,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:orientation="horizontal"
-            android:gravity="top">
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/tvMonthlyLegendAi"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="● AI 0%"
-                android:textColor="@color/gray500"
-                android:textAppearance="@style/ReportText_Caption" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/tvMonthlyLegendOtt"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="● OTT 0%"
-                android:textColor="@color/gray500"
-                android:textAppearance="@style/ReportText_Caption" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/tvMonthlyLegendFood"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="● 음식 0%"
-                android:textColor="@color/gray500"
-                android:textAppearance="@style/ReportText_Caption" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/tvMonthlyLegendEtc"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="● 기타 0%"
-                android:textColor="@color/gray500"
-                android:textAppearance="@style/ReportText_Caption" />
-        </LinearLayout>
+            android:gravity="top" />
 
     </LinearLayout>
 
@@ -166,7 +97,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:padding="24dp"
-            android:text="이번 달 결제 내역이 없어요."
+            android:text="@string/report_monthly_empty"
             android:textColor="@color/gray500"
             android:textAppearance="@style/ReportText_Caption"
             android:visibility="gone" />

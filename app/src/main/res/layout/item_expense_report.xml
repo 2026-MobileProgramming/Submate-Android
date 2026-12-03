@@ -13,7 +13,6 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:gravity="center"
-        android:text="N"
         android:textColor="@color/appwhite"
         android:fontFamily="@font/pretendard_bold"
         android:textAppearance="@style/ReportText_Caption"
@@ -32,7 +31,6 @@
             android:id="@+id/tvExpenseServiceName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="넷플릭스"
             android:textColor="@color/appblack"
             android:textAppearance="@style/ReportText_Body4"
             android:maxLines="1"
@@ -58,7 +56,6 @@
         android:layout_height="wrap_content"
         android:minWidth="48dp"
         android:gravity="end"
-        android:text="₩4,269"
         android:textColor="@color/appblack"
         android:textAppearance="@style/ReportText_Body4" />
 

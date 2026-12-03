@@ -21,6 +21,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.submate.presentation.report.adapter.UsageReportAdapter;
 import com.example.submate.presentation.report.model.AllExpenseData;
+import com.example.submate.data.dto.report.MonthlyReportResponse;
+import com.example.submate.data.dto.report.ReportCategoryResponse;
 import com.example.submate.presentation.report.model.UsageReportItem;
 import com.example.submate.presentation.report.adapter.ExpenseReportAdapter;
 import com.example.submate.presentation.report.model.ExpenseReportItem;
@@ -156,6 +158,7 @@ public class ReportFragment extends Fragment {
         setupUsageReportRecyclerView();
         setupExpenseReportRecyclerView();
         viewModel.getMonthlyUsage().observe(getViewLifecycleOwner(), this::renderUsageReport);
+        viewModel.getMonthlyExpense().observe(getViewLifecycleOwner(), this::renderMonthlyExpenseReport);
         viewModel.getAllExpensePeriod().observe(getViewLifecycleOwner(), tvAllExpensePeriod::setText);
         viewModel.getAllExpense().observe(getViewLifecycleOwner(), this::renderAllExpenseReport);
 
@@ -163,7 +166,6 @@ public class ReportFragment extends Fragment {
         viewModel.getSubscribeList().observe(
                 getViewLifecycleOwner(),
                 subscribeItems -> {
-                    updateMonthlyExpenseReport(subscribeItems);
                     updateAnnualExpenseReport(subscribeItems);
                 }
         );
@@ -419,9 +421,7 @@ public class ReportFragment extends Fragment {
 
         } else {
             if (selectedPeriodButton == btnPeriodMonth) {
-                updateMonthlyExpenseReport(
-                        viewModel.getSubscribeList().getValue()
-                );
+                viewModel.loadMonthlyExpense(selectedReportDate);
 
             } else if (selectedPeriodButton == btnPeriodYear) {
                 updateAnnualExpenseReport(
@@ -799,141 +799,70 @@ public class ReportFragment extends Fragment {
     }
 
     // 실제 구독 데이터로 월별 지출 리포트 갱신
-    private void updateMonthlyExpenseReport(
-            List<SubscribeItem> subscribeItems
-    ) {
-
-        // 현재 날짜
-        Calendar today = Calendar.getInstance();
-
-        int currentYear = today.get(Calendar.YEAR);
-        int currentMonth = today.get(Calendar.MONTH) + 1;
-        // 선택한 월의 마지막 날짜를 기준으로 결제 여부 판단
-        int lastDayOfMonth = today.getActualMaximum(Calendar.DAY_OF_MONTH);
-
-        // 선택한 날짜
-        int selectedYear = selectedReportDate.get(Calendar.YEAR);
-        int selectedMonth = selectedReportDate.get(Calendar.MONTH) + 1;
-
-        // 현재 월이 아니면 빈 목록 표시
-        if (selectedYear != currentYear || selectedMonth != currentMonth) {
-            showMonthlyExpenseEmpty();
+    private void renderMonthlyExpenseReport(ReportViewModel.MonthlyExpenseState state) {
+        MonthlyReportResponse report = state.report;
+        if (report == null) {
+            tvTotalExpense.setText(null);
+            tvExpenseComparison.setText(null);
+            updateMonthlyCategoryChart(Collections.emptyList(), 0);
+            renderMonthlyServices(Collections.emptyList(), state.statusMessage);
             return;
         }
 
-        // 결제일이 지난 구독만 가져오기
-        List<SubscribeItem> paidList =
-                viewModel.getPaidSubscriptionsForMonth(
-                        subscribeItems,
-                        selectedYear,
-                        selectedMonth,
-                        lastDayOfMonth
-                );
+        tvTotalExpense.setText(String.format(Locale.KOREA, "₩%,d", report.totalAmountKrw));
+        renderMonthlyComparison(report.previousMonthDiffKrw);
+        updateMonthlyCategoryChart(report.getCategories(), report.totalAmountKrw);
 
-        // 총 지출 금액 먼저 계산
-        long totalExpense = 0;
-
-        for (SubscribeItem item : paidList) {
-            totalExpense += item.getKrwAmount();
+        List<MonthlyReportResponse.Service> services = new ArrayList<>(report.getServices());
+        services.sort(Comparator.comparingLong((MonthlyReportResponse.Service service) ->
+                service.amountKrw).reversed());
+        long maxPrice = services.isEmpty() ? 0 : services.get(0).amountKrw;
+        List<ExpenseReportItem> items = new ArrayList<>();
+        for (MonthlyReportResponse.Service service : services) {
+            long price = service.amountKrw;
+            int percent = maxPrice > 0 ? (int) Math.round(Math.max(0, price) * 100.0 / maxPrice) : 0;
+            int color = ReportCategoryColors.getColor(
+                    requireContext(), ReportViewModel.toSubscribeCategory(service.category));
+            String name = service.serviceName == null ? "" : service.serviceName;
+            String icon = name.isEmpty() ? "?" : name.substring(0, name.offsetByCodePoints(0, 1));
+            items.add(new ExpenseReportItem(name, icon, price, percent, color, color));
         }
-        // 지난달 날짜 계산
-        Calendar previousMonth = (Calendar) selectedReportDate.clone();
-        previousMonth.add(Calendar.MONTH, -1);
+        renderMonthlyServices(items, R.string.report_monthly_empty);
+    }
 
-        int previousYear = previousMonth.get(Calendar.YEAR);
-        int previousMonthNumber = previousMonth.get(Calendar.MONTH) + 1;
-        int previousMonthLastDay =
-                previousMonth.getActualMaximum(Calendar.DAY_OF_MONTH);
-
-// 지난달 결제 대상 구독 목록 가져오기
-        List<SubscribeItem> previousPaidList =
-                viewModel.getPaidSubscriptionsForMonth(
-                        subscribeItems,
-                        previousYear,
-                        previousMonthNumber,
-                        previousMonthLastDay
-                );
-
-// 지난달 총 구독료 계산
-        long previousTotalExpense = 0;
-
-        for (SubscribeItem item : previousPaidList) {
-            previousTotalExpense += item.getKrwAmount();
+    private void renderMonthlyComparison(Long difference) {
+        if (difference == null) {
+            tvExpenseComparison.setText(null);
+            return;
         }
-
-// 이번 달과 지난달의 차이
-        long difference = totalExpense - previousTotalExpense;
-
-// 증감 문구 표시
         if (difference == 0) {
-            tvExpenseComparison.setText("지난달과 동일해요");
-        } else {
-            String prefix = "지난달보다 ";
-            String change = String.format(
-                    Locale.KOREA,
-                    "%s ₩%,d",
-                    difference > 0 ? "▲" : "▼",
-                    Math.abs(difference)
-            );
-            int changeColor = difference > 0 ? R.color.error800 : R.color.pastel_blue;
-            SpannableString comparison = new SpannableString(prefix + change);
-            comparison.setSpan(
-                    new ForegroundColorSpan(getResources().getColor(changeColor)),
-                    prefix.length(),
-                    comparison.length(),
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            );
-            tvExpenseComparison.setText(comparison);
-        }
-        // 카테고리별 지출 그래프 갱신
-        updateMonthlyCategoryChart(paidList, totalExpense);
-
-        // 서비스별 지출은 금액이 큰 순서로 표시한다.
-        List<SubscribeItem> sortedPaidList = new ArrayList<>(paidList);
-        sortedPaidList.sort(Comparator.comparingLong(SubscribeItem::getKrwAmount).reversed());
-        long maxPrice = sortedPaidList.isEmpty() ? 0 : sortedPaidList.get(0).getKrwAmount();
-        List<ExpenseReportItem> expenseList = new ArrayList<>();
-
-        for (SubscribeItem item : sortedPaidList) {
-
-            long price = item.getKrwAmount();
-
-            // 최고 지출액을 막대의 100%로 표시한다.
-            int expensePercent = maxPrice > 0
-                    ? (int) Math.round(Math.max(0, price) * 100.0 / maxPrice)
-                    : 0;
-
-            int categoryColor = ReportCategoryColors.getColor(requireContext(), item.getCategory());
-
-            expenseList.add(
-                    new ExpenseReportItem(
-                            item.getServiceName(),
-                            item.getServiceName().isEmpty()
-                                    ? "?"
-                                    : item.getServiceName().substring(0, 1),
-                            price,
-                            expensePercent,
-                            categoryColor,
-                            categoryColor
-                    )
-            );
+            tvExpenseComparison.setText(R.string.report_monthly_same_as_previous);
+            return;
         }
 
-        // 총 구독료 표시
-        tvTotalExpense.setText(
-                String.format(Locale.KOREA, "₩%,d", totalExpense)
+        boolean increased = difference > 0;
+        String prefix = getString(R.string.report_monthly_comparison_prefix);
+        String amount = String.format(Locale.KOREA, "%,d", difference);
+        if (!increased) {
+            amount = amount.substring(1);
+        }
+        String change = (increased ? "▲ ₩" : "▼ ₩") + amount;
+        int changeColor = increased ? R.color.error800 : R.color.pastel_blue;
+        SpannableString comparison = new SpannableString(prefix + " " + change);
+        comparison.setSpan(
+                new ForegroundColorSpan(requireContext().getColor(changeColor)),
+                prefix.length() + 1,
+                comparison.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         );
+        tvExpenseComparison.setText(comparison);
+    }
 
-        // RecyclerView 목록 갱신
-        expenseReportAdapter.setExpenseList(expenseList);
-
-        // 데이터 유무에 따른 화면 전환
-        if (expenseList.isEmpty()) {
-            showMonthlyExpenseEmpty();
-        } else {
-            rvExpenseReport.setVisibility(View.VISIBLE);
-            tvExpenseEmpty.setVisibility(View.GONE);
-        }
+    private void renderMonthlyServices(List<ExpenseReportItem> items, int emptyMessage) {
+        expenseReportAdapter.setExpenseList(items);
+        rvExpenseReport.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
+        tvExpenseEmpty.setText(emptyMessage);
+        tvExpenseEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
     }
     private void renderUsageReport(@Nullable ReportViewModel.MonthlyUsageReport report) {
         List<UsageReportItem> usageList = report == null ? Collections.emptyList() : report.items;
@@ -1006,63 +935,25 @@ public class ReportFragment extends Fragment {
         return (lastCharacter - '가') % 28 == 0 ? "를" : "을";
     }
 
-    private void showMonthlyExpenseEmpty() {
-        tvTotalExpense.setText("₩0");
-        expenseReportAdapter.setExpenseList(new ArrayList<>());
-
-        // 카테고리 그래프와 범례 초기화
-        layoutMonthlyCategoryBar.removeAllViews();
-        layoutMonthlyCategoryLegend.removeAllViews();
-
-        rvExpenseReport.setVisibility(View.GONE);
-        tvExpenseEmpty.setVisibility(View.VISIBLE);
-    }
     // 월간 카테고리별 지출 그래프 및 범례 생성
     private void updateMonthlyCategoryChart(
-            List<SubscribeItem> paidList,
+            List<ReportCategoryResponse> categories,
             long totalExpense
     ) {
-        // 기존 그래프와 범례 초기화
         layoutMonthlyCategoryBar.removeAllViews();
         layoutMonthlyCategoryLegend.removeAllViews();
 
-        if (totalExpense <= 0 || paidList.isEmpty()) {
+        if (totalExpense <= 0) {
             return;
         }
 
-        // 카테고리별 금액 초기화
-        Map<SubscribeCategory, Long> categoryAmounts =
-                new LinkedHashMap<>();
+        List<ReportCategoryResponse> sortedCategories = new ArrayList<>(categories);
+        sortedCategories.sort(Comparator.comparingLong((ReportCategoryResponse category) ->
+                category.amountKrw).reversed());
 
-        for (SubscribeCategory category : SubscribeCategory.values()) {
-            categoryAmounts.put(category, 0L);
-        }
-
-        // 실제 결제 금액을 카테고리별로 합산
-        for (SubscribeItem item : paidList) {
-            SubscribeCategory category = item.getCategory();
-
-            if (category == null) {
-                category = SubscribeCategory.ETC;
-            }
-
-            long amount = item.getKrwAmount();
-
-            categoryAmounts.put(
-                    category,
-                    categoryAmounts.get(category) + amount
-            );
-        }
-
-        // 결제 합계가 큰 카테고리부터 막대와 범례에 표시
-        List<Map.Entry<SubscribeCategory, Long>> sortedCategoryAmounts =
-                new ArrayList<>(categoryAmounts.entrySet());
-        sortedCategoryAmounts.sort((first, second) ->
-                Long.compare(second.getValue(), first.getValue()));
-
-        for (Map.Entry<SubscribeCategory, Long> entry : sortedCategoryAmounts) {
-            SubscribeCategory category = entry.getKey();
-            long amount = entry.getValue();
+        for (ReportCategoryResponse entry : sortedCategories) {
+            SubscribeCategory category = ReportViewModel.toSubscribeCategory(entry.category);
+            long amount = entry.amountKrw;
 
             if (amount <= 0) {
                 continue;
@@ -1089,9 +980,9 @@ public class ReportFragment extends Fragment {
             layoutMonthlyCategoryBar.addView(bar, barParams);
 
             // 범례 생성
-            int percent = (int) Math.round(
-                    amount * 100.0 / totalExpense
-            );
+            int percent = entry.ratio != null
+                    ? entry.ratio
+                    : (int) Math.round(amount * 100.0 / totalExpense);
             String percentLabel = percent == 0 ? "1% 미만" : percent + "%";
 
             TextView legend = new MaterialTextView(requireContext());
