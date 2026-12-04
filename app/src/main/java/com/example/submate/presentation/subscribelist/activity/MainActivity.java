@@ -55,6 +55,7 @@ public class MainActivity extends AppCompatActivity {
     };
 
     private int selectedTabId;
+    private Long pendingCalendarEpochDay;
     private SettingViewModel settingViewModel;
     private NotificationSettingViewModel notificationSettingViewModel;
     private NotificationDialogManager notificationDialogManager;
@@ -378,8 +379,9 @@ public class MainActivity extends AppCompatActivity {
         selectTab(selectedTabId);
     }
 
-    /** 알림을 누르면 캘린더 탭으로 이동합니다. */
-    public void openCalendar() {
+    /** 알림을 누르면 캘린더 탭의 그 알림 날짜(결제일, 체험 종료일)로 이동합니다. */
+    public void openCalendar(long epochDay) {
+        pendingCalendarEpochDay = epochDay;
         selectTab(R.id.navigation_calendar);
     }
 
@@ -493,8 +495,11 @@ public class MainActivity extends AppCompatActivity {
         }
         FrameLayout container = findViewById(R.id.tab_container);
         container.removeAllViews();
+        CalendarFragment fragment = pendingCalendarEpochDay == null
+                ? new CalendarFragment() : CalendarFragment.newInstance(pendingCalendarEpochDay);
+        pendingCalendarEpochDay = null;
         getSupportFragmentManager().beginTransaction()
-                .replace(R.id.tab_container, new CalendarFragment(), TAG_CALENDAR)
+                .replace(R.id.tab_container, fragment, TAG_CALENDAR)
                 .commit();
     }
 

@@ -27,10 +27,13 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
+import java.util.concurrent.TimeUnit;
 import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint
 public class CalendarFragment extends Fragment {
+    private static final String ARG_EPOCH_DAY = "arg_epoch_day";
     private static final int MAX_BADGES_PER_DAY = 2;
     private static final String[] DAY_OF_WEEK_NAMES =
             {"일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"};
@@ -50,6 +53,14 @@ public class CalendarFragment extends Fragment {
     private LinearLayout paymentContainer;
     private TextView paymentEmptyText;
 
+    public static CalendarFragment newInstance(long epochDay) {
+        CalendarFragment fragment = new CalendarFragment();
+        Bundle args = new Bundle();
+        args.putLong(ARG_EPOCH_DAY, epochDay);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -61,6 +72,7 @@ public class CalendarFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(CalendarViewModel.class);
+        if (savedInstanceState == null) showArgumentDate();
 
         yearText = view.findViewById(R.id.tv_calendar_year);
         monthText = view.findViewById(R.id.tv_calendar_month);
@@ -320,4 +332,12 @@ public class CalendarFragment extends Fragment {
                 TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics()));
     }
 
+    private void showArgumentDate() {
+        Bundle args = getArguments();
+        if (args == null || !args.containsKey(ARG_EPOCH_DAY)) return;
+        Calendar date = Calendar.getInstance(TimeZone.getTimeZone("UTC"), Locale.US);
+        date.setTimeInMillis(TimeUnit.DAYS.toMillis(args.getLong(ARG_EPOCH_DAY)));
+        viewModel.showMonth(date.get(Calendar.YEAR), date.get(Calendar.MONTH));
+        viewModel.selectDay(date.get(Calendar.DAY_OF_MONTH));
+    }
 }
