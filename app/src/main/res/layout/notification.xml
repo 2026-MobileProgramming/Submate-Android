@@ -33,41 +33,25 @@
             android:text="전체 읽음"
             android:textColor="@color/gray500" />
     </LinearLayout>
-    <ScrollView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
-        <LinearLayout
+        android:layout_weight="1">
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/notification_list"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
             android:paddingStart="24dp"
-            android:paddingEnd="24dp">
-            <TextView
-                style="@style/typo_body_m2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:text="오늘"
-                android:textColor="@color/gray500" />
-            <include
-                android:id="@+id/notification_unread"
-                layout="@layout/view_notification_payment" />
-            <include
-                android:id="@+id/notification_trial"
-                layout="@layout/view_notification_trial" />
-            <TextView
-                style="@style/typo_body_m2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="16dp"
-                android:text="이전 알림"
-                android:textColor="@color/gray500" />
-            <include
-                android:id="@+id/notification_past"
-                layout="@layout/view_notification_past" />
-        </LinearLayout>
-    </ScrollView>
+            android:paddingEnd="24dp" />
+        <TextView
+            android:id="@+id/notification_empty"
+            style="@style/typo_body_m2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="받은 알림이 없어요"
+            android:textColor="@color/gray500"
+            android:visibility="gone" />
+    </FrameLayout>
 </LinearLayout>

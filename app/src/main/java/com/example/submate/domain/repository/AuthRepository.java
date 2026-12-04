@@ -12,4 +12,7 @@ public interface AuthRepository {
     void login(String email, String password, ResultCallback<LoginResponse> callback);
 
     void resetPassword(String email, String newPassword, String newPasswordConfirm, ResultCallback<Void> callback);
+
+    /** 기기에 저장된 로그인 정보(토큰)를 지웁니다. */
+    void logout();
 }

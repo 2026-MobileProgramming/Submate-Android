@@ -10,7 +10,8 @@ import com.example.submate.R;
 
 public final class NotificationDialogManager {
     public interface Listener {
-        void onToggleChanged(int viewId, String value, int colorId);
+        /** 모달에서 선택한 값을 전달합니다. (valueViewId: 값이 표시되는 TextView id) */
+        void onToggleChanged(int valueViewId, boolean enabled);
     }
 
     private final Context context;
@@ -25,11 +26,11 @@ public final class NotificationDialogManager {
         Dialog dialog = createDialog(R.layout.modal_push);
         dialog.findViewById(R.id.modal_close).setOnClickListener(v -> dialog.dismiss());
         dialog.findViewById(R.id.modal_reject).setOnClickListener(v -> {
-            listener.onToggleChanged(R.id.notification_push_value, "거부", R.color.error500);
+            listener.onToggleChanged(R.id.notification_push_value, false);
             dialog.dismiss();
         });
         dialog.findViewById(R.id.modal_agree).setOnClickListener(v -> {
-            listener.onToggleChanged(R.id.notification_push_value, "동의", R.color.pri800);
+            listener.onToggleChanged(R.id.notification_push_value, true);
             dialog.dismiss();
         });
         dialog.show();
@@ -41,11 +42,11 @@ public final class NotificationDialogManager {
         dialog.findViewById(R.id.modal_close).setOnClickListener(v -> dialog.dismiss());
         ((TextView) dialog.findViewById(R.id.modal_title)).setText(title + "을 받으시겠습니까?");
         dialog.findViewById(R.id.modal_no).setOnClickListener(v -> {
-            listener.onToggleChanged(valueId, "OFF", R.color.error500);
+            listener.onToggleChanged(valueId, false);
             dialog.dismiss();
         });
         dialog.findViewById(R.id.modal_yes).setOnClickListener(v -> {
-            listener.onToggleChanged(valueId, "ON", R.color.pri800);
+            listener.onToggleChanged(valueId, true);
             dialog.dismiss();
         });
         dialog.show();
