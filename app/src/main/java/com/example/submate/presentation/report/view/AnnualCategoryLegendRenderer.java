@@ -27,7 +27,7 @@ public class AnnualCategoryLegendRenderer {
             Context context,
             LinearLayout legendLayout,
             List<AnnualExpenseData.CategoryExpense> categoryList,
-            int totalExpense
+            long totalExpense
     ) {
         // 기존 목록 초기화
         legendLayout.removeAllViews();
@@ -40,11 +40,11 @@ public class AnnualCategoryLegendRenderer {
             AnnualExpenseData.CategoryExpense item =
                     categoryList.get(i);
 
-            int amount = item.getAmount();
+            long amount = item.getAmount();
 
-            int percent = totalExpense > 0
-                    ? Math.round(amount * 100f / totalExpense)
-                    : 0;
+            long percent = item.getRatio() != null
+                    ? item.getRatio()
+                    : totalExpense > 0 ? Math.round(amount * 100.0 / totalExpense) : 0;
 
             // 한 줄을 구성하는 레이아웃
             LinearLayout row = new LinearLayout(context);

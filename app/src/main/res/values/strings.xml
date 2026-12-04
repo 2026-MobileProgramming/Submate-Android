@@ -10,4 +10,9 @@
     <string name="report_monthly_empty">선택한 달에 결제 내역이 없어요.</string>
     <string name="report_monthly_same_as_previous">지난달과 동일해요</string>
     <string name="report_monthly_comparison_prefix">지난달보다</string>
+    <string name="report_yearly_title">%1$d년 누적 구독료</string>
+    <string name="report_yearly_average">월평균 %1$s</string>
+    <string name="report_yearly_loading">연별 지출을 불러오는 중이에요</string>
+    <string name="report_yearly_error">연별 지출을 불러오지 못했어요</string>
+    <string name="report_yearly_empty">아직 해당 연도의 결제 내역이 없어요.</string>
 </resources>

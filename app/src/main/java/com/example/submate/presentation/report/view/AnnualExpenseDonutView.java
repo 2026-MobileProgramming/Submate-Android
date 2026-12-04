@@ -86,7 +86,7 @@ public class AnnualExpenseDonutView extends View {
                 centerY + radius
         );
 
-        int totalExpense = 0;
+        double totalExpense = 0;
 
         for (AnnualExpenseData.CategoryExpense item : categoryList) {
             totalExpense += item.getAmount();
@@ -101,13 +101,13 @@ public class AnnualExpenseDonutView extends View {
         // 카테고리별 비율만큼 원형 그래프 그리기
         for (int i = 0; i < categoryList.size(); i++) {
 
-            int amount = categoryList.get(i).getAmount();
+            long amount = categoryList.get(i).getAmount();
 
             if (amount <= 0) {
                 continue;
             }
 
-            float sweepAngle = amount * 360f / totalExpense;
+            float sweepAngle = (float) (amount * 360.0 / totalExpense);
 
             chartPaint.setColor(
                     ReportCategoryColors.getColor(getContext(), categoryList.get(i).getCategory())

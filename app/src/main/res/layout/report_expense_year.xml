@@ -18,7 +18,7 @@
         <com.google.android.material.textview.MaterialTextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="올해 누적 구독료"
+            android:id="@+id/tvAnnualExpenseTitle"
             android:textColor="@color/gray500"
             android:textAppearance="@style/ReportText_Caption" />
 
@@ -27,7 +27,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="₩243,000"
             android:textColor="@color/appblack"
             android:textSize="@dimen/text_size_title"
             android:textAppearance="@style/ReportText_SummaryValue" />
@@ -37,7 +36,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="월평균 ₩24,300"
             android:textColor="@color/gray500"
             android:textAppearance="@style/ReportText_Caption" />
 
@@ -47,7 +45,7 @@
             android:layout_width="match_parent"
             android:layout_height="150dp"
             android:gravity="center"
-            android:text="아직 해당 연도의 결제 내역이 없어요."
+            android:text="@string/report_yearly_empty"
             android:textColor="@color/gray500"
             android:textAppearance="@style/ReportText_Caption"
             android:visibility="gone" />
@@ -85,7 +83,7 @@
             android:layout_width="match_parent"
             android:layout_height="152dp"
             android:gravity="center"
-            android:text="아직 해당 연도의 결제 내역이 없어요."
+            android:text="@string/report_yearly_empty"
             android:textColor="@color/gray500"
             android:textAppearance="@style/ReportText_Caption"
             android:visibility="gone" />

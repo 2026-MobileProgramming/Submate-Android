@@ -14,6 +14,7 @@ import com.example.submate.core.util.UsageStatsUtil;
 import com.example.submate.data.dto.report.AllReportResponse;
 import com.example.submate.data.dto.report.MonthlyReportResponse;
 import com.example.submate.data.dto.report.ReportCategoryResponse;
+import com.example.submate.data.dto.report.YearlyReportResponse;
 import com.example.submate.data.network.ReportApi;
 import com.example.submate.domain.model.SubscribeCategory;
 import com.example.submate.domain.model.SubscribeItem;
@@ -21,12 +22,14 @@ import com.example.submate.domain.repository.ResultCallback;
 import com.example.submate.domain.repository.SubscribeRepository;
 import com.example.submate.domain.repository.InstalledAppRepository;
 import com.example.submate.presentation.report.model.AllExpenseData;
+import com.example.submate.presentation.report.model.AnnualExpenseData;
 import com.example.submate.presentation.report.model.UsageReportItem;
 
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,7 +55,9 @@ public class ReportViewModel extends ViewModel {
     private final MutableLiveData<String> allExpensePeriod = new MutableLiveData<>();
     private final MutableLiveData<AllExpenseData> allExpense = new MutableLiveData<>();
     private final MutableLiveData<MonthlyExpenseState> monthlyExpense = new MutableLiveData<>();
+    private final MutableLiveData<AnnualExpenseState> annualExpense = new MutableLiveData<>();
     private Call<MonthlyReportResponse> monthlyReportRequest;
+    private Call<YearlyReportResponse> annualReportRequest;
     private Call<AllReportResponse> allReportRequest;
     private final MediatorLiveData<MonthlyUsageReport> monthlyUsage = new MediatorLiveData<>();
     private final ExecutorService usageExecutor = Executors.newSingleThreadExecutor();
@@ -103,11 +108,6 @@ public class ReportViewModel extends ViewModel {
         });
     }
 
-    // 구독 목록 관찰
-    public LiveData<List<SubscribeItem>> getSubscribeList() {
-        return subscribeList;
-    }
-
     public LiveData<MonthlyUsageReport> getMonthlyUsage() {
         return monthlyUsage;
     }
@@ -156,6 +156,95 @@ public class ReportViewModel extends ViewModel {
         final int statusMessage;
 
         MonthlyExpenseState(MonthlyReportResponse report, int statusMessage) {
+            this.report = report;
+            this.statusMessage = statusMessage;
+        }
+    }
+
+    public LiveData<AnnualExpenseState> getAnnualExpense() {
+        return annualExpense;
+    }
+
+    public void loadAnnualExpense(int year) {
+        Call<YearlyReportResponse> previousRequest = annualReportRequest;
+        Call<YearlyReportResponse> request = reportApi.getYearlyReport(year);
+        annualReportRequest = request;
+        if (previousRequest != null) {
+            previousRequest.cancel();
+        }
+        annualExpense.setValue(new AnnualExpenseState(year, null, R.string.report_yearly_loading));
+        request.enqueue(new Callback<YearlyReportResponse>() {
+            @Override
+            public void onResponse(Call<YearlyReportResponse> call,
+                                   Response<YearlyReportResponse> response) {
+                YearlyReportResponse report = response.body();
+                if (response.isSuccessful() && report != null && report.year == year) {
+                    publishAnnualExpense(call, new AnnualExpenseState(year, toAnnualExpenseData(report), 0));
+                } else {
+                    publishError(call);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<YearlyReportResponse> call, Throwable error) {
+                publishError(call);
+            }
+
+            private void publishError(Call<YearlyReportResponse> call) {
+                publishAnnualExpense(call,
+                        new AnnualExpenseState(year, null, R.string.report_yearly_error));
+            }
+        });
+    }
+
+    private void publishAnnualExpense(Call<YearlyReportResponse> call, AnnualExpenseState state) {
+        if (call == annualReportRequest && !call.isCanceled()) {
+            annualReportRequest = null;
+            annualExpense.setValue(state);
+        }
+    }
+
+    private AnnualExpenseData toAnnualExpenseData(YearlyReportResponse report) {
+        YearlyReportResponse.Month[] monthsByNumber = new YearlyReportResponse.Month[12];
+        for (YearlyReportResponse.Month month : report.getMonths()) {
+            if (month != null && month.month >= 1 && month.month <= monthsByNumber.length) {
+                monthsByNumber[month.month - 1] = month;
+            }
+        }
+
+        List<AnnualExpenseData.MonthlyExpense> months = new ArrayList<>(monthsByNumber.length);
+        for (int index = 0; index < monthsByNumber.length; index++) {
+            YearlyReportResponse.Month month = monthsByNumber[index];
+            Map<SubscribeCategory, Long> amounts = new EnumMap<>(SubscribeCategory.class);
+            if (month != null) {
+                for (ReportCategoryResponse category : month.getCategories()) {
+                    if (category != null && category.amountKrw > 0) {
+                        amounts.merge(toSubscribeCategory(category.category), category.amountKrw, Long::sum);
+                    }
+                }
+            }
+            months.add(new AnnualExpenseData.MonthlyExpense(index + 1,
+                    month == null ? 0 : month.amountKrw, month != null && month.future, amounts));
+        }
+
+        List<AnnualExpenseData.CategoryExpense> categories = new ArrayList<>();
+        for (ReportCategoryResponse category : report.getCategories()) {
+            if (category != null && category.amountKrw > 0) {
+                categories.add(new AnnualExpenseData.CategoryExpense(
+                        toSubscribeCategory(category.category), category.amountKrw, category.ratio));
+            }
+        }
+        return new AnnualExpenseData(report.totalAmountKrw,
+                report.monthlyAverageKrw, months, categories);
+    }
+
+    static final class AnnualExpenseState {
+        final int year;
+        final AnnualExpenseData report;
+        final int statusMessage;
+
+        AnnualExpenseState(int year, AnnualExpenseData report, int statusMessage) {
+            this.year = year;
             this.report = report;
             this.statusMessage = statusMessage;
         }
@@ -315,6 +404,9 @@ public class ReportViewModel extends ViewModel {
         if (monthlyReportRequest != null) {
             monthlyReportRequest.cancel();
         }
+        if (annualReportRequest != null) {
+            annualReportRequest.cancel();
+        }
         if (allReportRequest != null) {
             allReportRequest.cancel();
         }
@@ -338,37 +430,4 @@ public class ReportViewModel extends ViewModel {
         }
     }
 
-    // 선택한 월에 결제일이 지난 구독 목록 반환
-    public List<SubscribeItem> getPaidSubscriptionsForMonth(
-            List<SubscribeItem> items,
-            int year,
-            int month,
-            int todayDay
-    ) {
-        List<SubscribeItem> paidList = new ArrayList<>();
-
-        if (items == null) {
-            return paidList;
-        }
-
-        for (SubscribeItem item : items) {
-
-            // 무료 체험 및 해지 완료 제외
-            if (item.isFreeTrial() || item.isCanceled()) {
-                continue;
-            }
-
-            // 해당 연월의 실제 결제일 확인
-            int paymentDay = item.getPaymentDayIn(year, month);
-
-            // 결제일이 없거나 아직 지나지 않았다면 제외
-            if (paymentDay == 0 || paymentDay > todayDay) {
-                continue;
-            }
-
-            paidList.add(item);
-        }
-
-        return paidList;
-    }
 }

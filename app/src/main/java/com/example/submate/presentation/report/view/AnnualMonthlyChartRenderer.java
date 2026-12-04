@@ -37,10 +37,12 @@ public class AnnualMonthlyChartRenderer {
         }
 
         // 그래프에서 가장 큰 월 지출 금액 찾기
-        int maxExpense = 1;
+        long maxExpense = 1;
 
         for (AnnualExpenseData.MonthlyExpense item : monthlyList) {
-            maxExpense = Math.max(maxExpense, item.getTotalExpense());
+            if (!item.isFuture()) {
+                maxExpense = Math.max(maxExpense, item.getTotalExpense());
+            }
         }
 
         ColorStateList monthLabelColors = new ColorStateList(
@@ -84,9 +86,9 @@ public class AnnualMonthlyChartRenderer {
             bar.setLayoutParams(barParams);
 
             TextView monthLabel = new MaterialTextView(context);
-            int total = item.getTotalExpense();
+            long total = item.getTotalExpense();
 
-            if (total > 0) {
+            if (total > 0 && !item.isFuture()) {
 
                 int barHeight = Math.max(
                         dpToPx(context, 10),
@@ -117,14 +119,17 @@ public class AnnualMonthlyChartRenderer {
                 stack.setBackground(stackBackground);
                 stack.setClipToOutline(true);
 
+                double categoryTotal = 0;
                 for (SubscribeCategory category : SubscribeCategory.values()) {
-                    addChartSegment(
-                            context,
-                            stack,
-                            item.getExpense(category),
-                            total,
-                            ReportCategoryColors.getColor(context, category)
-                    );
+                    categoryTotal += item.getExpense(category);
+                }
+                if (categoryTotal > 0) {
+                    for (SubscribeCategory category : SubscribeCategory.values()) {
+                        addChartSegment(context, stack, item.getExpense(category), categoryTotal,
+                                ReportCategoryColors.getColor(context, category));
+                    }
+                } else {
+                    addChartSegment(context, stack, total, total, context.getColor(R.color.gray500));
                 }
 
                 bar.addView(stack);
@@ -176,8 +181,8 @@ public class AnnualMonthlyChartRenderer {
     private static void addChartSegment(
             Context context,
             LinearLayout stack,
-            int amount,
-            int total,
+            long amount,
+            double total,
             int color
     ) {
 
@@ -186,7 +191,7 @@ public class AnnualMonthlyChartRenderer {
         int height = Math.max(
                 1,
                 (int) (
-                        amount / (float) total
+                        amount / total
                                 * stack.getLayoutParams().height
                 )
         );
