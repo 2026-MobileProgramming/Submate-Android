@@ -33,11 +33,12 @@ public final class UsageDateRange {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
         dateFormat.setLenient(false);
         dateFormat.setTimeZone(month.getTimeZone());
-        Date start = createdAt != null && createdAt.length() > 10 && createdAt.charAt(10) == 'T'
+        Date registered = createdAt != null && createdAt.length() > 10 && createdAt.charAt(10) == 'T'
                 ? parseDate(dateFormat, createdAt.substring(0, 10))
                 : parseDate(dateFormat, createdAt);
-        if (start == null) {
-            start = parseDate(dateFormat, startDate);
+        Date start = parseDate(dateFormat, startDate);
+        if (start == null || (registered != null && registered.before(start))) {
+            start = registered;
         }
         Date end = parseDate(dateFormat, cancelDate);
         if (start == null || (cancelDate != null && end == null)) {

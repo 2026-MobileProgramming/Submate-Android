@@ -71,6 +71,25 @@ public class UsageDateRangeTest {
     }
 
     @Test
+    public void includesStartBeforeRegistrationAndStopsAtCancellation() {
+        Calendar november = date(Calendar.NOVEMBER, 1);
+        Calendar december = date(Calendar.DECEMBER, 1);
+        long now = date(Calendar.DECEMBER, 20).getTimeInMillis();
+        UsageDateRange novemberUsage = UsageDateRange.forMonth(november, now)
+                .intersect(november, "2026-11-12", "2026-12-05", "2026-12-03T16:54:03");
+        UsageDateRange decemberUsage = UsageDateRange.forMonth(december, now)
+                .intersect(december, "2026-11-12", "2026-12-05", "2026-12-03T16:54:03");
+        long cancellation = date(Calendar.DECEMBER, 5).getTimeInMillis();
+
+        assertEquals(date(Calendar.NOVEMBER, 12).getTimeInMillis(), novemberUsage.getStartMillis());
+        assertEquals(december.getTimeInMillis(), novemberUsage.getEndMillis());
+        assertEquals(cancellation, decemberUsage.getEndMillis());
+        assertFalse(decemberUsage.contains(cancellation, cancellation + 1));
+        assertNull(UsageDateRange.forMonth(december, now)
+                .intersect(december, "2026-11-12", "2026-12-01", "2026-12-03T16:54:03"));
+    }
+
+    @Test
     public void firstPaymentInPreviousMonthKeepsCurrentMonthEligible() {
         Calendar month = date(Calendar.MARCH, 1);
         UsageDateRange range = UsageDateRange.forMonth(month, date(Calendar.MARCH, 15).getTimeInMillis())
