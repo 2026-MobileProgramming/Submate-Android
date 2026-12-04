@@ -21,7 +21,7 @@ public abstract class NetworkModule {
 
     // true: 구독 데이터를 기기 안에 저장합니다. (서버 준비 전)
     // false: BASE_URL의 서버와 통신합니다.
-    public static final boolean USE_LOCAL_DATA = true;
+    public static final boolean USE_LOCAL_DATA = false;
 
     private NetworkModule() {
     }
@@ -58,6 +58,12 @@ public abstract class NetworkModule {
     @Singleton
     static AuthApi provideAuthApi(Retrofit retrofit) {
         return retrofit.create(AuthApi.class);
+    }
+
+    @Provides
+    @Singleton
+    static UserApi provideUserApi(Retrofit retrofit) {
+        return retrofit.create(UserApi.class);
     }
 
     @Provides

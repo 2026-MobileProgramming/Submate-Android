@@ -35,11 +35,15 @@ public final class SubscribeFormatter {
         if (item.isFreeTrial()) {
             return "무료체험";
         }
-        SubscribeCurrency currency = item.getCurrency();
+        return formatPrice(item.getCurrency(), item.getAmount());
+    }
+
+    /** ex) ₩4,250 / $14.00 / ¥1,000 */
+    public static String formatPrice(SubscribeCurrency currency, double amount) {
         if (currency == SubscribeCurrency.USD) {
-            return currency.getSymbol() + DECIMAL.format(item.getAmount());
+            return currency.getSymbol() + DECIMAL.format(amount);
         }
-        return currency.getSymbol() + formatNumber(Math.round(item.getAmount()));
+        return currency.getSymbol() + formatNumber(Math.round(amount));
     }
 
     /** 외화일 때만 원화 환산 금액을 돌려줍니다. ex) ≈₩19,000 */
