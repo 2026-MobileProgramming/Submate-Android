@@ -74,6 +74,12 @@ public abstract class NetworkModule {
 
     @Provides
     @Singleton
+    static PaymentApi providePaymentApi(Retrofit retrofit) {
+        return retrofit.create(PaymentApi.class);
+    }
+
+    @Provides
+    @Singleton
     static ReportApi provideReportApi(Retrofit retrofit) {
         return retrofit.create(ReportApi.class);
     }

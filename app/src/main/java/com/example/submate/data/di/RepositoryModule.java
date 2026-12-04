@@ -4,6 +4,7 @@ import com.example.submate.data.network.NetworkModule;
 import com.example.submate.data.repository.auth.AuthRepositoryImpl;
 import com.example.submate.data.repository.exchangerate.ExchangeRateRepositoryImpl;
 import com.example.submate.data.repository.installedapp.InstalledAppRepositoryImpl;
+import com.example.submate.data.repository.payment.PaymentRepositoryImpl;
 import com.example.submate.data.repository.notification.NotificationRepositoryImpl;
 import com.example.submate.data.repository.notification.NotificationSettingRepositoryImpl;
 import com.example.submate.data.repository.subscribelist.SubscribeRepositoryImpl;
@@ -14,6 +15,8 @@ import com.example.submate.data.service.exchangerate.ExchangeRateService;
 import com.example.submate.data.service.exchangerate.ExchangeRateServiceImpl;
 import com.example.submate.data.service.installedapp.InstalledAppService;
 import com.example.submate.data.service.installedapp.InstalledAppServiceImpl;
+import com.example.submate.data.service.payment.PaymentService;
+import com.example.submate.data.service.payment.PaymentServiceImpl;
 import com.example.submate.data.service.subscribelist.SubscribeLocalServiceImpl;
 import com.example.submate.data.service.subscribelist.SubscribeService;
 import com.example.submate.data.service.subscribelist.SubscribeServiceImpl;
@@ -22,6 +25,7 @@ import com.example.submate.data.service.user.UserServiceImpl;
 import com.example.submate.domain.repository.AuthRepository;
 import com.example.submate.domain.repository.ExchangeRateRepository;
 import com.example.submate.domain.repository.InstalledAppRepository;
+import com.example.submate.domain.repository.PaymentRepository;
 import com.example.submate.domain.repository.NotificationRepository;
 import com.example.submate.domain.repository.NotificationSettingRepository;
 import com.example.submate.domain.repository.SubscribeRepository;
@@ -64,6 +68,14 @@ public abstract class RepositoryModule {
     @Binds
     @Singleton
     public abstract InstalledAppRepository bindInstalledAppRepository(InstalledAppRepositoryImpl implementation);
+
+    @Binds
+    @Singleton
+    public abstract PaymentService bindPaymentService(PaymentServiceImpl implementation);
+
+    @Binds
+    @Singleton
+    public abstract PaymentRepository bindPaymentRepository(PaymentRepositoryImpl implementation);
 
     @Binds
     @Singleton

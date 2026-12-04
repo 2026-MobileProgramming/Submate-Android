@@ -24,8 +24,10 @@ public final class SubscribeItem {
     private final double amount;
     private final String memo;
     private final String packageName;
+    // 서버가 계산해서 내려주는 날짜 (yyyy-MM-dd)
     private final String startDate;
     private final String cancelDate;
+    private final String trialEndDate;
     private final String createdAt;
 
     public SubscribeItem(long id, SubscribeCategory category, String serviceName,
@@ -39,8 +41,7 @@ public final class SubscribeItem {
     public SubscribeItem(long id, SubscribeCategory category, String serviceName,
                          SubscribeStatus status, BillingCycle billingCycle,
                          int paymentMonth, int paymentDay,
-                         SubscribeCurrency currency, double amount, String memo,
-                         String packageName) {
+                         SubscribeCurrency currency, double amount, String memo, String packageName) {
         this(id, category, serviceName, status, billingCycle, paymentMonth, paymentDay,
                 currency, amount, memo, packageName, null, null, null);
     }
@@ -49,7 +50,19 @@ public final class SubscribeItem {
                          SubscribeStatus status, BillingCycle billingCycle,
                          int paymentMonth, int paymentDay,
                          SubscribeCurrency currency, double amount, String memo,
-                         String packageName, String startDate, String cancelDate, String createdAt) {
+                         String packageName, String startDate, String cancelDate,
+                         String trialEndDate) {
+        this(id, category, serviceName, status, billingCycle, paymentMonth, paymentDay,
+                currency, amount, memo, packageName, startDate, cancelDate,
+                trialEndDate, null);
+    }
+
+    public SubscribeItem(long id, SubscribeCategory category, String serviceName,
+                         SubscribeStatus status, BillingCycle billingCycle,
+                         int paymentMonth, int paymentDay,
+                         SubscribeCurrency currency, double amount, String memo,
+                         String packageName, String startDate, String cancelDate,
+                         String trialEndDate, String createdAt) {
         this.id = id;
         this.category = category;
         this.serviceName = serviceName;
@@ -63,19 +76,22 @@ public final class SubscribeItem {
         this.packageName = packageName == null ? "" : packageName;
         this.startDate = startDate;
         this.cancelDate = cancelDate;
+        this.trialEndDate = trialEndDate;
         this.createdAt = createdAt;
     }
 
     /** id만 바꾼 복사본을 만듭니다. (서버/저장소에서 새 id를 받았을 때 사용) */
     public SubscribeItem withId(long newId) {
         return new SubscribeItem(newId, category, serviceName, status, billingCycle,
-                paymentMonth, paymentDay, currency, amount, memo, packageName, startDate, cancelDate, createdAt);
+                paymentMonth, paymentDay, currency, amount, memo, packageName,
+                startDate, cancelDate, trialEndDate, createdAt);
     }
 
     /** 연결된 앱의 패키지명만 바꾼 복사본을 만듭니다. */
     public SubscribeItem withPackageName(String newPackageName) {
         return new SubscribeItem(id, category, serviceName, status, billingCycle,
-                paymentMonth, paymentDay, currency, amount, memo, newPackageName, startDate, cancelDate, createdAt);
+                paymentMonth, paymentDay, currency, amount, memo, newPackageName,
+                startDate, cancelDate, trialEndDate, createdAt);
     }
 
     public long getId() {
@@ -123,12 +139,19 @@ public final class SubscribeItem {
         return packageName;
     }
 
+    /** 첫 결제일. 캘린더는 이 날짜부터 결제를 표시. (무료 체험은 null) */
     public String getStartDate() {
         return startDate;
     }
 
+    /** 해지예정일 때 해지완료로 바뀌는 날. 이 날짜 전까지만 결제로 간주. (그 외 null) */
     public String getCancelDate() {
         return cancelDate;
+    }
+
+    /** 무료 체험 종료일 (연도 포함). 유료 구독은 null */
+    public String getTrialEndDate() {
+        return trialEndDate;
     }
 
     public String getCreatedAt() {
