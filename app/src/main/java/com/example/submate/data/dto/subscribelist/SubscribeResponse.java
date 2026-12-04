@@ -27,4 +27,10 @@ public class SubscribeResponse {
     /** 서비스명과 같은 이름의 설치된 앱 패키지명. 없으면 "" (리포트 사용량 조회용) */
     @SerializedName("packageName")
     public String packageName;
+    @SerializedName("startDate")
+    public String startDate;
+    @SerializedName("cancelDate")
+    public String cancelDate;
+    @SerializedName("createdAt")
+    public String createdAt;
 }

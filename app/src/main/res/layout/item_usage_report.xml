@@ -16,10 +16,11 @@
         <!-- 서비스 아이콘 -->
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tvServiceIcon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
             android:gravity="center"
             android:text="N"
+            android:fontFamily="@font/pretendard_bold"
             android:textColor="@color/appwhite"
             android:textAppearance="@style/ReportText_Caption"
             android:background="@drawable/bg_usage_icon_circle" />
@@ -50,7 +51,7 @@
     <ProgressBar
         android:id="@+id/progressServiceUsage"
         android:layout_width="match_parent"
-        android:layout_height="6dp"
+        android:layout_height="8dp"
         android:layout_marginTop="8dp"
         android:progress="50"
         android:max="100"

@@ -92,13 +92,7 @@ public class AllCategoryChartRenderer {
             boolean isFood = item.getCategory() == SubscribeCategory.FOOD;
             String categoryName = isFood ? "음식" : item.getCategoryName();
             TextView categoryBadge = new MaterialTextView(context);
-            String badgeText = isFood ? "음" : categoryName;
-            if (item.getCategory() == SubscribeCategory.OTT) {
-                badgeText = "O";
-            } else if (item.getCategory() == SubscribeCategory.AI) {
-                badgeText = "A";
-            }
-            categoryBadge.setText(badgeText);
+            categoryBadge.setText(categoryName);
             categoryBadge.setTextAppearance(R.style.ReportText_Caption);
             categoryBadge.setTypeface(ResourcesCompat.getFont(context, R.font.pretendard_bold));
             categoryBadge.setTextColor(Color.WHITE);

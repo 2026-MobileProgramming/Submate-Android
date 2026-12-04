@@ -80,10 +80,11 @@
             android:gravity="center_vertical">
 
             <com.google.android.material.textview.MaterialTextView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
                 android:gravity="center"
                 android:text="!"
+                android:fontFamily="@font/pretendard_bold"
                 android:textColor="@color/appwhite"
                 android:textAppearance="@style/ReportText_Caption"
                 android:background="@drawable/bg_usage_warning_icon" />

@@ -40,6 +40,9 @@ public class UsageReportItem {
     }
 
     public static String formatUsageTime(long usageMillis) {
+        if (usageMillis == 0) {
+            return "0분";
+        }
         long hours = TimeUnit.MILLISECONDS.toHours(usageMillis);
         if (hours > 0) {
             return hours + "시간";

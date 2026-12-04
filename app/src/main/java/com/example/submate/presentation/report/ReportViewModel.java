@@ -10,6 +10,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.submate.R;
+import com.example.submate.core.util.UsageDateRange;
 import com.example.submate.core.util.UsageStatsUtil;
 import com.example.submate.data.dto.report.AllReportResponse;
 import com.example.submate.data.dto.report.MonthlyReportResponse;
@@ -18,6 +19,7 @@ import com.example.submate.data.dto.report.YearlyReportResponse;
 import com.example.submate.data.network.ReportApi;
 import com.example.submate.domain.model.SubscribeCategory;
 import com.example.submate.domain.model.SubscribeItem;
+import com.example.submate.domain.model.SubscribeStatus;
 import com.example.submate.domain.repository.ResultCallback;
 import com.example.submate.domain.repository.SubscribeRepository;
 import com.example.submate.domain.repository.InstalledAppRepository;
@@ -362,21 +364,30 @@ public class ReportViewModel extends ViewModel {
     }
 
     private MonthlyUsageReport buildMonthlyUsage(Calendar month, List<SubscribeItem> subscriptions) {
+        UsageDateRange monthRange = UsageDateRange.forMonth(month, System.currentTimeMillis());
         Map<String, SubscribeItem> subscriptionsByPackage = new LinkedHashMap<>();
+        Map<String, List<UsageDateRange>> periodsByPackage = new LinkedHashMap<>();
         int unlinkedCount = 0;
         for (SubscribeItem subscription : subscriptions) {
+            if (subscription.isCanceled() && subscription.getCancelDate() == null) continue;
+            String createdAt = subscription.getStatus() == SubscribeStatus.ACTIVE
+                    ? subscription.getCreatedAt() : null;
+            UsageDateRange period = monthRange.intersect(
+                    month, subscription.getStartDate(), subscription.getCancelDate(), createdAt);
+            if (period == null) continue;
             String packageName = installedAppRepository.resolvePackageName(subscription);
             if (packageName.isEmpty()) {
                 unlinkedCount++;
             } else {
                 subscriptionsByPackage.putIfAbsent(packageName, subscription);
+                periodsByPackage.computeIfAbsent(packageName, key -> new ArrayList<>()).add(period);
             }
         }
 
         Map<String, Long> usage = UsageStatsUtil.queryMonthlyUsageMillis(
-                appContext, month, subscriptionsByPackage.keySet());
+                appContext, monthRange, periodsByPackage);
         if (usage == null) {
-            return new MonthlyUsageReport(Collections.emptyList(), unlinkedCount, 0, true);
+            return new MonthlyUsageReport(Collections.emptyList(), unlinkedCount, true);
         }
 
         long maxUsage = 0;
@@ -386,8 +397,7 @@ public class ReportViewModel extends ViewModel {
 
         List<UsageReportItem> rows = new ArrayList<>();
         for (Map.Entry<String, SubscribeItem> entry : subscriptionsByPackage.entrySet()) {
-            Long duration = usage.get(entry.getKey());
-            if (duration == null) continue;
+            long duration = usage.getOrDefault(entry.getKey(), 0L);
             SubscribeItem subscription = entry.getValue();
             String name = subscription.getServiceName();
             String icon = name.isEmpty() ? "" : name.substring(0, name.offsetByCodePoints(0, 1));
@@ -396,7 +406,7 @@ public class ReportViewModel extends ViewModel {
             rows.add(new UsageReportItem(name, icon, duration, percent, color, color));
         }
         rows.sort(Comparator.comparingLong(UsageReportItem::getUsageMillis).reversed());
-        return new MonthlyUsageReport(rows, unlinkedCount, subscriptionsByPackage.size() - rows.size(), false);
+        return new MonthlyUsageReport(rows, unlinkedCount, false);
     }
 
     @Override
@@ -418,14 +428,12 @@ public class ReportViewModel extends ViewModel {
     public static final class MonthlyUsageReport {
         public final List<UsageReportItem> items;
         public final int unlinkedSubscriptionCount;
-        public final int packagesWithoutRecords;
         public final boolean queryFailed;
 
         private MonthlyUsageReport(List<UsageReportItem> items, int unlinkedSubscriptionCount,
-                                   int packagesWithoutRecords, boolean queryFailed) {
+                                   boolean queryFailed) {
             this.items = Collections.unmodifiableList(items);
             this.unlinkedSubscriptionCount = unlinkedSubscriptionCount;
-            this.packagesWithoutRecords = packagesWithoutRecords;
             this.queryFailed = queryFailed;
         }
     }

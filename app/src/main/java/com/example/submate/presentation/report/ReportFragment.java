@@ -711,7 +711,7 @@ public class ReportFragment extends Fragment {
                 message = "사용량을 불러오는 중이에요.";
             } else if (report.queryFailed) {
                 message = "사용량을 불러올 수 없어요.";
-            } else if (report.unlinkedSubscriptionCount > 0 && report.packagesWithoutRecords == 0) {
+            } else if (report.unlinkedSubscriptionCount > 0) {
                 message = "등록한 구독에 연결된 앱이 없어요.";
             }
             tvUsageEmpty.setText(message);

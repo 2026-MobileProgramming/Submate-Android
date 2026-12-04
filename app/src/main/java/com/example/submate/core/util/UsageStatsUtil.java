@@ -13,11 +13,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 public final class UsageStatsUtil {
     private UsageStatsUtil() {
@@ -40,32 +38,19 @@ public final class UsageStatsUtil {
     @Nullable
     public static Map<String, Long> queryMonthlyUsageMillis(
             @NonNull Context context,
-            @NonNull Calendar selectedMonth,
-            @NonNull Set<String> packageNames
+            @NonNull UsageDateRange month,
+            @NonNull Map<String, List<UsageDateRange>> subscriptionPeriods
     ) {
         Map<String, Long> usageByPackage = new HashMap<>();
-        if (packageNames.isEmpty()) return usageByPackage;
-
-        Calendar monthStart = (Calendar) selectedMonth.clone();
-        monthStart.set(Calendar.DAY_OF_MONTH, 1);
-        monthStart.set(Calendar.HOUR_OF_DAY, 0);
-        monthStart.set(Calendar.MINUTE, 0);
-        monthStart.set(Calendar.SECOND, 0);
-        monthStart.set(Calendar.MILLISECOND, 0);
-
-        Calendar nextMonthStart = (Calendar) monthStart.clone();
-        nextMonthStart.add(Calendar.MONTH, 1);
-        nextMonthStart.set(Calendar.HOUR_OF_DAY, 0);
-        long startMillis = monthStart.getTimeInMillis();
-        long endMillis = Math.min(nextMonthStart.getTimeInMillis(), System.currentTimeMillis());
-        if (endMillis <= startMillis) return usageByPackage;
+        if (subscriptionPeriods.isEmpty()) return usageByPackage;
 
         UsageStatsManager manager = context.getSystemService(UsageStatsManager.class);
         if (manager == null || !hasUsageAccess(context)) return null;
 
         List<UsageStats> stats;
         try {
-            stats = manager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, startMillis, endMillis);
+            stats = manager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY,
+                    month.getStartMillis(), month.getEndMillis());
         } catch (SecurityException exception) {
             return null;
         }
@@ -73,8 +58,14 @@ public final class UsageStatsUtil {
 
         for (UsageStats usage : stats) {
             String packageName = usage.getPackageName();
-            if (packageNames.contains(packageName)) {
-                usageByPackage.merge(packageName, usage.getTotalTimeInForeground(), Long::sum);
+            List<UsageDateRange> periods = subscriptionPeriods.get(packageName);
+            if (periods == null) continue;
+            // Android may return daily aggregates extending beyond the requested dates.
+            for (UsageDateRange period : periods) {
+                if (period.contains(usage.getFirstTimeStamp(), usage.getLastTimeStamp())) {
+                    usageByPackage.merge(packageName, usage.getTotalTimeInForeground(), Long::sum);
+                    break;
+                }
             }
         }
         return usageByPackage;

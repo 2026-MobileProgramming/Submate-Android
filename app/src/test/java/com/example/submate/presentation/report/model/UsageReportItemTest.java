@@ -9,7 +9,7 @@ import static org.junit.Assert.assertEquals;
 public class UsageReportItemTest {
     @Test
     public void formatsUsageAtMinuteAndHourBoundaries() {
-        assertEquals("1분 미만", UsageReportItem.formatUsageTime(0));
+        assertEquals("0분", UsageReportItem.formatUsageTime(0));
         assertEquals("1분 미만", UsageReportItem.formatUsageTime(TimeUnit.SECONDS.toMillis(59)));
         assertEquals("1분", UsageReportItem.formatUsageTime(TimeUnit.MINUTES.toMillis(1)));
         assertEquals("59분", UsageReportItem.formatUsageTime(TimeUnit.HOURS.toMillis(1) - 1));

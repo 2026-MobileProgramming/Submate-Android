@@ -24,6 +24,9 @@ public final class SubscribeItem {
     private final double amount;
     private final String memo;
     private final String packageName;
+    private final String startDate;
+    private final String cancelDate;
+    private final String createdAt;
 
     public SubscribeItem(long id, SubscribeCategory category, String serviceName,
                          SubscribeStatus status, BillingCycle billingCycle,
@@ -38,6 +41,15 @@ public final class SubscribeItem {
                          int paymentMonth, int paymentDay,
                          SubscribeCurrency currency, double amount, String memo,
                          String packageName) {
+        this(id, category, serviceName, status, billingCycle, paymentMonth, paymentDay,
+                currency, amount, memo, packageName, null, null, null);
+    }
+
+    public SubscribeItem(long id, SubscribeCategory category, String serviceName,
+                         SubscribeStatus status, BillingCycle billingCycle,
+                         int paymentMonth, int paymentDay,
+                         SubscribeCurrency currency, double amount, String memo,
+                         String packageName, String startDate, String cancelDate, String createdAt) {
         this.id = id;
         this.category = category;
         this.serviceName = serviceName;
@@ -49,18 +61,21 @@ public final class SubscribeItem {
         this.amount = amount;
         this.memo = memo == null ? "" : memo;
         this.packageName = packageName == null ? "" : packageName;
+        this.startDate = startDate;
+        this.cancelDate = cancelDate;
+        this.createdAt = createdAt;
     }
 
     /** id만 바꾼 복사본을 만듭니다. (서버/저장소에서 새 id를 받았을 때 사용) */
     public SubscribeItem withId(long newId) {
         return new SubscribeItem(newId, category, serviceName, status, billingCycle,
-                paymentMonth, paymentDay, currency, amount, memo, packageName);
+                paymentMonth, paymentDay, currency, amount, memo, packageName, startDate, cancelDate, createdAt);
     }
 
     /** 연결된 앱의 패키지명만 바꾼 복사본을 만듭니다. */
     public SubscribeItem withPackageName(String newPackageName) {
         return new SubscribeItem(id, category, serviceName, status, billingCycle,
-                paymentMonth, paymentDay, currency, amount, memo, newPackageName);
+                paymentMonth, paymentDay, currency, amount, memo, newPackageName, startDate, cancelDate, createdAt);
     }
 
     public long getId() {
@@ -106,6 +121,18 @@ public final class SubscribeItem {
     /** 서비스명과 같은 이름의 앱이 설치되어 있을 때 그 앱의 패키지명. 없으면 "" */
     public String getPackageName() {
         return packageName;
+    }
+
+    public String getStartDate() {
+        return startDate;
+    }
+
+    public String getCancelDate() {
+        return cancelDate;
+    }
+
+    public String getCreatedAt() {
+        return createdAt;
     }
 
     /** 설치된 앱과 연결되어 사용량 조회가 가능한지 */
