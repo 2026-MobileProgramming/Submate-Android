@@ -36,7 +36,7 @@ public class NotificationFragment extends Fragment {
 
         NotificationAdapter adapter = new NotificationAdapter(item -> {
             viewModel.markRead(item);
-            activity.openCalendar();
+            activity.openCalendar(item.getTargetEpochDay());
         });
         RecyclerView recyclerView = view.findViewById(R.id.notification_list);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));

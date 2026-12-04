@@ -7,9 +7,9 @@ import com.example.submate.R;
 public enum CalendarCategory {
     OTT("OTT", R.color.pastel_red, R.color.appwhite),
     MUSIC("음악", R.color.pastel_orange, R.color.appwhite),
-    FOOD("외식", R.color.pastel_yellow, R.color.gray800),
-    SHOPPING("쇼핑", R.color.pastel_green, R.color.gray800),
-    AI("AI", R.color.pastel_blue, R.color.gray800),
+    FOOD("외식", R.color.pastel_yellow, R.color.appwhite),
+    SHOPPING("쇼핑", R.color.pastel_green, R.color.appwhite),
+    AI("AI", R.color.pastel_blue, R.color.appwhite),
     DIGITAL_CONTENT("디지털 콘텐츠", R.color.pastel_navy, R.color.appwhite),
     ETC("기타", R.color.pastel_purple, R.color.appwhite);
 

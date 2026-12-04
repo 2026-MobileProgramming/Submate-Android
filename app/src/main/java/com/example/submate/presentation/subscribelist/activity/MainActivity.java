@@ -1,6 +1,7 @@
 package com.example.submate.presentation.subscribelist.activity;
 
 import android.os.Bundle;
+import android.os.Build;
 import android.app.Dialog;
 import android.content.Intent;
 import android.provider.Settings;
@@ -28,6 +29,7 @@ import com.example.submate.domain.model.NotificationType;
 import com.example.submate.presentation.calendar.fragment.CalendarFragment;
 import com.example.submate.presentation.common.dialog.NotificationDialogManager;
 import com.example.submate.presentation.common.view.SubmateDialog;
+import com.example.submate.presentation.common.view.SubmateToast;
 import com.example.submate.presentation.notification.fragment.NotificationFragment;
 import com.example.submate.presentation.subscribelist.fragment.SubscribeListFragment;
 import com.example.submate.presentation.onboarding.activity.OnboardingActivity;
@@ -55,6 +57,7 @@ public class MainActivity extends AppCompatActivity {
     };
 
     private int selectedTabId;
+    private Long pendingCalendarEpochDay;
     private SettingViewModel settingViewModel;
     private NotificationSettingViewModel notificationSettingViewModel;
     private NotificationDialogManager notificationDialogManager;
@@ -77,7 +80,7 @@ public class MainActivity extends AppCompatActivity {
         });
         settingViewModel.getErrorMessage().observe(this, message -> {
             if (message != null) {
-                CommonToast.show(this, message);
+                SubmateToast.show(this, message);
                 settingViewModel.clearErrorMessage();
             }
         });
@@ -303,7 +306,7 @@ public class MainActivity extends AppCompatActivity {
             settingViewModel.updateNickname(nickname, () -> {
                 // 저장 중에 다른 화면으로 이동했다면 화면을 바꾸지 않습니다.
                 if (findViewById(R.id.nickname_save) != null) {
-                    CommonToast.show(this, "닉네임이 변경되었습니다");
+                    SubmateToast.show(this, "닉네임이 변경되었습니다");
                     showSettingDetail(R.layout.setting_account, "계정");
                 }
             });
@@ -349,8 +352,10 @@ public class MainActivity extends AppCompatActivity {
 
     private void bindContactEmailCopy() {
         findViewById(R.id.contact_copy_email).setOnClickListener(v -> {
-            ClipboardUtil.copy(this, "문의 이메일", "submate@mail.com");
-            CommonToast.show(this, "이메일이 복사되었습니다");
+            ClipboardUtil.copy(this, "문의 이메일", "submate.team@gmail.com");
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                SubmateToast.show(this, "이메일이 복사되었습니다");
+            }
         });
     }
 
@@ -378,8 +383,9 @@ public class MainActivity extends AppCompatActivity {
         selectTab(selectedTabId);
     }
 
-    /** 알림을 누르면 캘린더 탭으로 이동합니다. */
-    public void openCalendar() {
+    /** 알림을 누르면 캘린더 탭의 그 알림 날짜(결제일, 체험 종료일)로 이동합니다. */
+    public void openCalendar(long epochDay) {
+        pendingCalendarEpochDay = epochDay;
         selectTab(R.id.navigation_calendar);
     }
 
@@ -493,8 +499,11 @@ public class MainActivity extends AppCompatActivity {
         }
         FrameLayout container = findViewById(R.id.tab_container);
         container.removeAllViews();
+        CalendarFragment fragment = pendingCalendarEpochDay == null
+                ? new CalendarFragment() : CalendarFragment.newInstance(pendingCalendarEpochDay);
+        pendingCalendarEpochDay = null;
         getSupportFragmentManager().beginTransaction()
-                .replace(R.id.tab_container, new CalendarFragment(), TAG_CALENDAR)
+                .replace(R.id.tab_container, fragment, TAG_CALENDAR)
                 .commit();
     }
 

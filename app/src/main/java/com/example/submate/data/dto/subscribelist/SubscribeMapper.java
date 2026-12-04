@@ -23,7 +23,10 @@ public final class SubscribeMapper {
                 parse(SubscribeCurrency.class, response.currency, SubscribeCurrency.KRW),
                 response.amount,
                 response.memo,
-                response.packageName);
+                response.packageName,
+                response.startDate,
+                response.cancelDate,
+                response.trialEndDate);
     }
 
     /** 기기에 저장할 때 사용합니다. (서버 응답과 같은 형식) */
@@ -40,6 +43,9 @@ public final class SubscribeMapper {
         response.amount = item.getAmount();
         response.memo = item.getMemo();
         response.packageName = item.getPackageName();
+        response.startDate = item.getStartDate();
+        response.cancelDate = item.getCancelDate();
+        response.trialEndDate = item.getTrialEndDate();
         return response;
     }
 

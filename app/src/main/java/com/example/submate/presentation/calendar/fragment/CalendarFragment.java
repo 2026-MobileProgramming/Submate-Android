@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import com.example.submate.presentation.common.view.SubmateToast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -22,15 +23,19 @@ import com.example.submate.presentation.calendar.model.CalendarUiState;
 import com.example.submate.presentation.calendar.CalendarViewModel;
 import com.example.submate.presentation.calendar.dialog.CalendarDatePickerSheet;
 import com.example.submate.presentation.subscribelist.activity.MainActivity;
+import com.example.submate.presentation.subscribelist.util.SubscribeFormatter;
 import java.text.NumberFormat;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
+import java.util.concurrent.TimeUnit;
 import dagger.hilt.android.AndroidEntryPoint;
 
 @AndroidEntryPoint
 public class CalendarFragment extends Fragment {
+    private static final String ARG_EPOCH_DAY = "arg_epoch_day";
     private static final int MAX_BADGES_PER_DAY = 2;
     private static final String[] DAY_OF_WEEK_NAMES =
             {"일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"};
@@ -50,6 +55,14 @@ public class CalendarFragment extends Fragment {
     private LinearLayout paymentContainer;
     private TextView paymentEmptyText;
 
+    public static CalendarFragment newInstance(long epochDay) {
+        CalendarFragment fragment = new CalendarFragment();
+        Bundle args = new Bundle();
+        args.putLong(ARG_EPOCH_DAY, epochDay);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -61,6 +74,7 @@ public class CalendarFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(CalendarViewModel.class);
+        if (savedInstanceState == null) showArgumentDate();
 
         yearText = view.findViewById(R.id.tv_calendar_year);
         monthText = view.findViewById(R.id.tv_calendar_month);
@@ -81,6 +95,11 @@ public class CalendarFragment extends Fragment {
                 ((MainActivity) requireActivity()).openNotifications());
 
         viewModel.getUiState().observe(getViewLifecycleOwner(), this::render);
+        viewModel.getErrorMessage().observe(getViewLifecycleOwner(), message -> {
+            if (message == null) return;
+            SubmateToast.show(requireActivity(), message);
+            viewModel.clearErrorMessage();
+        });
     }
 
     private void render(@Nullable CalendarUiState state) {
@@ -263,9 +282,15 @@ public class CalendarFragment extends Fragment {
                     payment.getCategory().getLabel() + " · " + payment.getBillingType().getLabel());
 
             TextView price = item.findViewById(R.id.tv_calendar_payment_price);
+            TextView convertedPrice = item.findViewById(R.id.tv_calendar_payment_converted_price);
             if (payment.isFreeTrial()) {
                 price.setText("무료체험");
                 price.setTextColor(color(R.color.appblack));
+            } else if (payment.isForeign()) {
+                price.setText(SubscribeFormatter.formatPrice(payment.getCurrency(), payment.getAmount()));
+                price.setTextColor(color(R.color.appblack));
+                convertedPrice.setText("≈" + formatPrice(payment.getPrice()));
+                convertedPrice.setVisibility(View.VISIBLE);
             } else {
                 price.setText(formatPrice(payment.getPrice()));
                 price.setTextColor(color(R.color.appblack));
@@ -320,4 +345,18 @@ public class CalendarFragment extends Fragment {
                 TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics()));
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        viewModel.refreshToday();
+    }
+
+    private void showArgumentDate() {
+        Bundle args = getArguments();
+        if (args == null || !args.containsKey(ARG_EPOCH_DAY)) return;
+        Calendar date = Calendar.getInstance(TimeZone.getTimeZone("UTC"), Locale.US);
+        date.setTimeInMillis(TimeUnit.DAYS.toMillis(args.getLong(ARG_EPOCH_DAY)));
+        viewModel.showMonth(date.get(Calendar.YEAR), date.get(Calendar.MONTH));
+        viewModel.selectDay(date.get(Calendar.DAY_OF_MONTH));
+    }
 }

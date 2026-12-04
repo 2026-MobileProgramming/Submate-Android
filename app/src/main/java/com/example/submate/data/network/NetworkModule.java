@@ -21,7 +21,7 @@ public abstract class NetworkModule {
 
     // true: 구독 데이터를 기기 안에 저장합니다. (서버 준비 전)
     // false: BASE_URL의 서버와 통신합니다.
-    public static final boolean USE_LOCAL_DATA = true;
+    public static final boolean USE_LOCAL_DATA = false;
 
     private NetworkModule() {
     }
@@ -70,6 +70,12 @@ public abstract class NetworkModule {
     @Singleton
     static SubscribeApi provideSubscribeApi(Retrofit retrofit) {
         return retrofit.create(SubscribeApi.class);
+    }
+
+    @Provides
+    @Singleton
+    static PaymentApi providePaymentApi(Retrofit retrofit) {
+        return retrofit.create(PaymentApi.class);
     }
 
     // 환율 API는 주소가 달라서 Retrofit을 따로 만듭니다.
