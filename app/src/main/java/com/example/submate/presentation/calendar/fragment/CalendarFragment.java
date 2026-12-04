@@ -345,6 +345,12 @@ public class CalendarFragment extends Fragment {
                 TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics()));
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        viewModel.refreshToday();
+    }
+
     private void showArgumentDate() {
         Bundle args = getArguments();
         if (args == null || !args.containsKey(ARG_EPOCH_DAY)) return;

@@ -38,10 +38,10 @@ public class CalendarViewModel extends ViewModel {
         publish();
         loadPayments();
     };
-    private final int todayYear;
-    private final int todayMonth;
-    private final int todayDay;
-    private final int todayKey;
+    private int todayYear;
+    private int todayMonth;
+    private int todayDay;
+    private int todayKey;
     private List<SubscribeItem> subscriptions = Collections.emptyList();
     // 오늘까지 실제로 결제된 내역 (결제 당시 금액 그대로)
     private List<PaymentItem> paidPayments = Collections.emptyList();
@@ -55,11 +55,7 @@ public class CalendarViewModel extends ViewModel {
                              PaymentRepository paymentRepository) {
         this.subscribeRepository = subscribeRepository;
         this.paymentRepository = paymentRepository;
-        Calendar today = Calendar.getInstance();
-        todayYear = today.get(Calendar.YEAR);
-        todayMonth = today.get(Calendar.MONTH);
-        todayDay = today.get(Calendar.DAY_OF_MONTH);
-        todayKey = CalendarPayment.dateKey(todayYear, todayMonth, todayDay);
+        updateToday();
 
         year = todayYear;
         month = todayMonth;
@@ -76,6 +72,24 @@ public class CalendarViewModel extends ViewModel {
 
     public LiveData<CalendarUiState> getUiState() {
         return uiState;
+    }
+
+    public void refreshToday() {
+        if (!updateToday()) return;
+        publish();
+        loadPayments();
+    }
+
+    private boolean updateToday() {
+        Calendar today = Calendar.getInstance();
+        int key = CalendarPayment.dateKey(today.get(Calendar.YEAR),
+                today.get(Calendar.MONTH), today.get(Calendar.DAY_OF_MONTH));
+        if (key == todayKey) return false;
+        todayYear = today.get(Calendar.YEAR);
+        todayMonth = today.get(Calendar.MONTH);
+        todayDay = today.get(Calendar.DAY_OF_MONTH);
+        todayKey = key;
+        return true;
     }
 
     public LiveData<String> getErrorMessage() {
