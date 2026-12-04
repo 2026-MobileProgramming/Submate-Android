@@ -40,10 +40,26 @@
             android:textColor="@color/gray500" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/tv_calendar_payment_price"
-        style="@style/typo_body_b3"
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/appblack" />
+        android:gravity="bottom"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tv_calendar_payment_price"
+            style="@style/typo_body_b3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/appblack" />
+
+        <TextView
+            android:id="@+id/tv_calendar_payment_converted_price"
+            style="@style/typo_cap_r1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="1dp"
+            android:textColor="@color/gray800"
+            android:visibility="gone" />
+    </LinearLayout>
 </LinearLayout>

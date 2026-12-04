@@ -199,7 +199,8 @@ public class CalendarViewModel extends ViewModel {
                     ? CalendarBillingType.YEARLY : CalendarBillingType.MONTHLY;
             result.add(new CalendarPayment(payment.getServiceName(),
                     toCalendarCategory(payment.getCategory()), type,
-                    (int) payment.getAmountKrw(), key % 100, year, month));
+                    (int) payment.getAmountKrw(), key % 100, year, month,
+                    payment.getCurrency(), payment.getAmount()));
         }
     }
 
@@ -210,7 +211,8 @@ public class CalendarViewModel extends ViewModel {
             if (day == 0) continue;
             result.add(new CalendarPayment(item.getServiceName(),
                     toCalendarCategory(item.getCategory()), billingTypeOf(item),
-                    (int) item.getKrwAmount(), day, year, month));
+                    (int) item.getKrwAmount(), day, year, month,
+                    item.getCurrency(), item.getAmount()));
         }
     }
 

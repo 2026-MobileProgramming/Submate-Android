@@ -22,6 +22,7 @@ import com.example.submate.presentation.calendar.model.CalendarUiState;
 import com.example.submate.presentation.calendar.CalendarViewModel;
 import com.example.submate.presentation.calendar.dialog.CalendarDatePickerSheet;
 import com.example.submate.presentation.subscribelist.activity.MainActivity;
+import com.example.submate.presentation.subscribelist.util.SubscribeFormatter;
 import java.text.NumberFormat;
 import java.util.Calendar;
 import java.util.List;
@@ -275,9 +276,15 @@ public class CalendarFragment extends Fragment {
                     payment.getCategory().getLabel() + " · " + payment.getBillingType().getLabel());
 
             TextView price = item.findViewById(R.id.tv_calendar_payment_price);
+            TextView convertedPrice = item.findViewById(R.id.tv_calendar_payment_converted_price);
             if (payment.isFreeTrial()) {
                 price.setText("무료체험");
                 price.setTextColor(color(R.color.appblack));
+            } else if (payment.isForeign()) {
+                price.setText(SubscribeFormatter.formatPrice(payment.getCurrency(), payment.getAmount()));
+                price.setTextColor(color(R.color.appblack));
+                convertedPrice.setText("≈" + formatPrice(payment.getPrice()));
+                convertedPrice.setVisibility(View.VISIBLE);
             } else {
                 price.setText(formatPrice(payment.getPrice()));
                 price.setTextColor(color(R.color.appblack));

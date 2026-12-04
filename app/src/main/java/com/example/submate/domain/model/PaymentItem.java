@@ -10,15 +10,20 @@ public final class PaymentItem {
     private final SubscribeCategory category;
     private final BillingCycle billingCycle;
     private final String paidDate;
+    private final SubscribeCurrency currency;
+    private final double amount;
     private final long amountKrw;
 
     public PaymentItem(long subscriptionId, String serviceName, SubscribeCategory category,
-                       BillingCycle billingCycle, String paidDate, long amountKrw) {
+                       BillingCycle billingCycle, String paidDate, SubscribeCurrency currency,
+                       double amount, long amountKrw) {
         this.subscriptionId = subscriptionId;
         this.serviceName = serviceName == null ? "" : serviceName;
         this.category = category;
         this.billingCycle = billingCycle;
         this.paidDate = paidDate;
+        this.currency = currency;
+        this.amount = amount;
         this.amountKrw = amountKrw;
     }
 
@@ -41,6 +46,16 @@ public final class PaymentItem {
     /** 결제일 (yyyy-MM-dd) */
     public String getPaidDate() {
         return paidDate;
+    }
+
+    /** 결제 당시 통화 */
+    public SubscribeCurrency getCurrency() {
+        return currency;
+    }
+
+    /** 결제 당시 금액 (원래 통화 기준) */
+    public double getAmount() {
+        return amount;
     }
 
     public long getAmountKrw() {

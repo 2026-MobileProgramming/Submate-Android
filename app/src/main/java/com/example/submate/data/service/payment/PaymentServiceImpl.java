@@ -6,6 +6,7 @@ import com.example.submate.data.network.PaymentApi;
 import com.example.submate.domain.model.BillingCycle;
 import com.example.submate.domain.model.PaymentItem;
 import com.example.submate.domain.model.SubscribeCategory;
+import com.example.submate.domain.model.SubscribeCurrency;
 import com.example.submate.domain.repository.ResultCallback;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,6 +56,8 @@ public class PaymentServiceImpl implements PaymentService {
                 parse(SubscribeCategory.class, response.category, SubscribeCategory.ETC),
                 parse(BillingCycle.class, response.billingCycle, BillingCycle.MONTHLY),
                 response.paidDate,
+                parse(SubscribeCurrency.class, response.currency, SubscribeCurrency.KRW),
+                response.amount,
                 response.amountKrw);
     }
 
