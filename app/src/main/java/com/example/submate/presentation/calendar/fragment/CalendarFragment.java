@@ -9,7 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
+import com.example.submate.presentation.common.view.SubmateToast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -97,8 +97,8 @@ public class CalendarFragment extends Fragment {
         viewModel.getUiState().observe(getViewLifecycleOwner(), this::render);
         viewModel.getErrorMessage().observe(getViewLifecycleOwner(), message -> {
             if (message == null) return;
-            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
-            viewModel.onErrorMessageShown();
+            SubmateToast.show(requireActivity(), message);
+            viewModel.clearErrorMessage();
         });
     }
 

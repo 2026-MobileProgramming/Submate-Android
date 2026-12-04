@@ -96,7 +96,7 @@ public class CalendarViewModel extends ViewModel {
         return errorMessage;
     }
 
-    public void onErrorMessageShown() {
+    public void clearErrorMessage() {
         errorMessage.setValue(null);
     }
 
@@ -206,7 +206,7 @@ public class CalendarViewModel extends ViewModel {
                 // 지난 결제를 못 불러와도 예정 결제는 그대로 보여주고, 안내만 한 번 띄운다.
                 if (paymentErrorShown) return;
                 paymentErrorShown = true;
-                errorMessage.setValue("지난 결제 내역을 불러오지 못했어요. " + message);
+                errorMessage.setValue(message);
             }
         });
     }

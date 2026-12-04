@@ -28,6 +28,7 @@ import com.example.submate.domain.model.NotificationType;
 import com.example.submate.presentation.calendar.fragment.CalendarFragment;
 import com.example.submate.presentation.common.dialog.NotificationDialogManager;
 import com.example.submate.presentation.common.view.SubmateDialog;
+import com.example.submate.presentation.common.view.SubmateToast;
 import com.example.submate.presentation.notification.fragment.NotificationFragment;
 import com.example.submate.presentation.subscribelist.fragment.SubscribeListFragment;
 import com.example.submate.presentation.onboarding.activity.OnboardingActivity;
@@ -78,7 +79,7 @@ public class MainActivity extends AppCompatActivity {
         });
         settingViewModel.getErrorMessage().observe(this, message -> {
             if (message != null) {
-                CommonToast.show(this, message);
+                SubmateToast.show(this, message);
                 settingViewModel.clearErrorMessage();
             }
         });
@@ -304,7 +305,7 @@ public class MainActivity extends AppCompatActivity {
             settingViewModel.updateNickname(nickname, () -> {
                 // 저장 중에 다른 화면으로 이동했다면 화면을 바꾸지 않습니다.
                 if (findViewById(R.id.nickname_save) != null) {
-                    CommonToast.show(this, "닉네임이 변경되었습니다");
+                    SubmateToast.show(this, "닉네임이 변경되었습니다");
                     showSettingDetail(R.layout.setting_account, "계정");
                 }
             });
@@ -351,7 +352,7 @@ public class MainActivity extends AppCompatActivity {
     private void bindContactEmailCopy() {
         findViewById(R.id.contact_copy_email).setOnClickListener(v -> {
             ClipboardUtil.copy(this, "문의 이메일", "submate@mail.com");
-            CommonToast.show(this, "이메일이 복사되었습니다");
+            SubmateToast.show(this, "이메일이 복사되었습니다");
         });
     }
 
