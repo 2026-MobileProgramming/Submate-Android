@@ -30,6 +30,7 @@ public class CalendarViewModel extends ViewModel {
     private static final int PAYMENT_YEARS = 10;
 
     private final MutableLiveData<CalendarUiState> uiState = new MutableLiveData<>();
+    private final MutableLiveData<String> errorMessage = new MutableLiveData<>();
     private final SubscribeRepository subscribeRepository;
     private final PaymentRepository paymentRepository;
     private final Observer<List<SubscribeItem>> subscribeObserver = list -> {
@@ -44,6 +45,7 @@ public class CalendarViewModel extends ViewModel {
     private List<SubscribeItem> subscriptions = Collections.emptyList();
     // 오늘까지 실제로 결제된 내역 (결제 당시 금액 그대로)
     private List<PaymentItem> paidPayments = Collections.emptyList();
+    private boolean paymentErrorShown;
     private int year;
     private int month;
     private int selectedDay;
@@ -74,6 +76,14 @@ public class CalendarViewModel extends ViewModel {
 
     public LiveData<CalendarUiState> getUiState() {
         return uiState;
+    }
+
+    public LiveData<String> getErrorMessage() {
+        return errorMessage;
+    }
+
+    public void onErrorMessageShown() {
+        errorMessage.setValue(null);
     }
 
     public void showPreviousMonth() {
@@ -173,12 +183,16 @@ public class CalendarViewModel extends ViewModel {
             @Override
             public void onSuccess(List<PaymentItem> result) {
                 paidPayments = result;
+                paymentErrorShown = false;
                 publish();
             }
 
             @Override
             public void onError(String message) {
-                // 지난 결제를 못 불러와도 예정 결제는 그대로 보여준다.
+                // 지난 결제를 못 불러와도 예정 결제는 그대로 보여주고, 안내만 한 번 띄운다.
+                if (paymentErrorShown) return;
+                paymentErrorShown = true;
+                errorMessage.setValue("지난 결제 내역을 불러오지 못했어요. " + message);
             }
         });
     }
