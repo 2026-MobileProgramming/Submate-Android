@@ -1,6 +1,7 @@
 package com.example.submate.presentation.subscribelist.activity;
 
 import android.os.Bundle;
+import android.os.Build;
 import android.app.Dialog;
 import android.content.Intent;
 import android.provider.Settings;
@@ -351,8 +352,10 @@ public class MainActivity extends AppCompatActivity {
 
     private void bindContactEmailCopy() {
         findViewById(R.id.contact_copy_email).setOnClickListener(v -> {
-            ClipboardUtil.copy(this, "문의 이메일", "submate@mail.com");
-            SubmateToast.show(this, "이메일이 복사되었습니다");
+            ClipboardUtil.copy(this, "문의 이메일", "submate.team@gmail.com");
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                SubmateToast.show(this, "이메일이 복사되었습니다");
+            }
         });
     }
 
