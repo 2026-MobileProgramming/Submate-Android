@@ -19,7 +19,6 @@ import com.example.submate.data.dto.report.YearlyReportResponse;
 import com.example.submate.data.network.ReportApi;
 import com.example.submate.domain.model.SubscribeCategory;
 import com.example.submate.domain.model.SubscribeItem;
-import com.example.submate.domain.model.SubscribeStatus;
 import com.example.submate.domain.repository.ResultCallback;
 import com.example.submate.domain.repository.SubscribeRepository;
 import com.example.submate.domain.repository.InstalledAppRepository;
@@ -370,10 +369,9 @@ public class ReportViewModel extends ViewModel {
         int unlinkedCount = 0;
         for (SubscribeItem subscription : subscriptions) {
             if (subscription.isCanceled() && subscription.getCancelDate() == null) continue;
-            String createdAt = subscription.getStatus() == SubscribeStatus.ACTIVE
-                    ? subscription.getCreatedAt() : null;
             UsageDateRange period = monthRange.intersect(
-                    month, subscription.getStartDate(), subscription.getCancelDate(), createdAt);
+                    month, subscription.getStartDate(), subscription.getCancelDate(),
+                    subscription.getCreatedAt());
             if (period == null) continue;
             String packageName = installedAppRepository.resolvePackageName(subscription);
             if (packageName.isEmpty()) {

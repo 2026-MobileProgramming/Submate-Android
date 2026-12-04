@@ -16,7 +16,7 @@ public class UsageDateRangeTest {
         Calendar month = date(Calendar.MARCH, 1);
         UsageDateRange range = UsageDateRange.forMonth(month, date(Calendar.MAY, 1).getTimeInMillis());
 
-        assertNull(range.intersect(month, "2026-04-01", null, "2026-03-05T12:00:00"));
+        assertNull(range.intersect(month, "2026-04-01", null, "2026-04-01T12:00:00"));
         assertNull(range.intersect(month, "2026-01-01", "2026-03-01", null));
         assertNull(range.intersect(month, null, null, null));
     }
@@ -42,7 +42,7 @@ public class UsageDateRangeTest {
         UsageDateRange range = UsageDateRange.forMonth(month, date(Calendar.MARCH, 15).getTimeInMillis());
 
         assertNull(range.intersect(month, "2026-03-16", null, null));
-        assertNull(range.intersect(month, "2026-03-16", null, "2026-02-20T12:00:00"));
+        assertNull(range.intersect(month, "2026-03-16", null, "2026-03-16T12:00:00"));
     }
 
     @Test
@@ -52,6 +52,22 @@ public class UsageDateRangeTest {
                 .intersect(month, "2026-03-20", null, "2026-03-05T12:00:00");
 
         assertEquals(date(Calendar.MARCH, 5).getTimeInMillis(), range.getStartMillis());
+    }
+
+    @Test
+    public void keepsRegistrationStartWhenReviewingPastMonthsAfterCancellation() {
+        Calendar march = date(Calendar.MARCH, 1);
+        Calendar april = date(Calendar.APRIL, 1);
+        long now = date(Calendar.MAY, 1).getTimeInMillis();
+        UsageDateRange marchUsage = UsageDateRange.forMonth(march, now)
+                .intersect(march, "2026-03-20", "2026-04-10", "2026-03-05T12:00:00");
+        UsageDateRange aprilUsage = UsageDateRange.forMonth(april, now)
+                .intersect(april, "2026-03-20", "2026-04-10", "2026-03-05T12:00:00");
+
+        assertEquals(date(Calendar.MARCH, 5).getTimeInMillis(), marchUsage.getStartMillis());
+        assertEquals(april.getTimeInMillis(), marchUsage.getEndMillis());
+        assertEquals(april.getTimeInMillis(), aprilUsage.getStartMillis());
+        assertEquals(date(Calendar.APRIL, 10).getTimeInMillis(), aprilUsage.getEndMillis());
     }
 
     @Test
