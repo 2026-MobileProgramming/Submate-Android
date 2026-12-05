@@ -38,6 +38,8 @@ public class ResetPasswordSetActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.resetpassword_set);
 
+        findViewById(R.id.iv_back).setOnClickListener(v -> finish());
+
         String email = getIntent().getStringExtra("email");
 
         etPassword = findViewById(R.id.et_password);
