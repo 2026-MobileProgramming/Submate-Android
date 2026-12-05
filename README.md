@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="app/src/main/res/drawable/logo_big.png" alt="Submate" />
+</p>
+
 # Submate
 
 흩어져 있는 구독 서비스를 한곳에서 관리하는 Android 앱입니다.
