@@ -10,27 +10,16 @@ import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.View;
 
+import androidx.core.content.res.ResourcesCompat;
+
 import com.example.submate.R;
+import com.example.submate.presentation.report.ReportCategoryColors;
 import com.example.submate.presentation.report.model.AnnualExpenseData;
 
 import java.util.List;
 
 public class AnnualExpenseDonutView extends View {
 
-    // 도넛 그래프 색상
-    private int[] categoryColors;
-
-    private void setupColors() {
-        categoryColors = new int[]{
-                getResources().getColor(R.color.pastel_red),    // OTT
-                getResources().getColor(R.color.pastel_purple), // 음악
-                getResources().getColor(R.color.pastel_yellow), // 외식
-                getResources().getColor(R.color.pastel_green),  // 쇼핑
-                getResources().getColor(R.color.pastel_blue),   // AI
-                getResources().getColor(R.color.pastel_orange), // 디지털 콘텐츠
-                getResources().getColor(R.color.gray500)        // 기타
-        };
-    }
     private final Paint chartPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -61,14 +50,8 @@ public class AnnualExpenseDonutView extends View {
 
         textPaint.setColor(Color.rgb(160, 160, 170));
         textPaint.setTextAlign(Paint.Align.CENTER);
-        textPaint.setTextSize(
-                TypedValue.applyDimension(
-                        TypedValue.COMPLEX_UNIT_SP,
-                        10,
-                        getResources().getDisplayMetrics()
-                )
-        );
-        setupColors();
+        textPaint.setTypeface(ResourcesCompat.getFont(getContext(), R.font.pretendard_regular));
+        textPaint.setTextSize(getResources().getDimension(R.dimen.text_size_caption));
     }
 
     // 카테고리별 지출 데이터 전달
@@ -93,7 +76,7 @@ public class AnnualExpenseDonutView extends View {
         float centerX = width / 2f;
         float centerY = height / 2f;
 
-        float strokeWidth = dpToPx(13);
+        float strokeWidth = dpToPx(15);
         float radius = Math.min(width, height) / 2f - strokeWidth;
 
         RectF rect = new RectF(
@@ -103,7 +86,7 @@ public class AnnualExpenseDonutView extends View {
                 centerY + radius
         );
 
-        int totalExpense = 0;
+        double totalExpense = 0;
 
         for (AnnualExpenseData.CategoryExpense item : categoryList) {
             totalExpense += item.getAmount();
@@ -118,16 +101,16 @@ public class AnnualExpenseDonutView extends View {
         // 카테고리별 비율만큼 원형 그래프 그리기
         for (int i = 0; i < categoryList.size(); i++) {
 
-            int amount = categoryList.get(i).getAmount();
+            long amount = categoryList.get(i).getAmount();
 
             if (amount <= 0) {
                 continue;
             }
 
-            float sweepAngle = amount * 360f / totalExpense;
+            float sweepAngle = (float) (amount * 360.0 / totalExpense);
 
             chartPaint.setColor(
-                    categoryColors[i % categoryColors.length]
+                    ReportCategoryColors.getColor(getContext(), categoryList.get(i).getCategory())
             );
             chartPaint.setStrokeWidth(strokeWidth);
 
