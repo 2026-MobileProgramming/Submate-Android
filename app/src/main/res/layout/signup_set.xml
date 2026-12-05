@@ -3,13 +3,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/appwhite"
+    android:fitsSystemWindows="true"
     android:gravity="center_horizontal"
     android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="364dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="28dp"
+        android:layout_height="80dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -35,7 +35,6 @@
     <LinearLayout
         android:layout_width="364dp"
         android:layout_height="4dp"
-        android:layout_marginTop="25dp"
         android:orientation="horizontal">
 
         <View
