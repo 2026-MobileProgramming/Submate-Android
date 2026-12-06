@@ -8,7 +8,7 @@ public class ExpenseReportItem {
     private String iconText;
 
     // 구독 금액
-    private int price;
+    private long price;
 
     // 지출 비율
     private int expensePercent;
@@ -21,7 +21,7 @@ public class ExpenseReportItem {
     public ExpenseReportItem(
             String serviceName,
             String iconText,
-            int price,
+            long price,
             int expensePercent,
             int iconColor,
             int progressColor
@@ -43,7 +43,7 @@ public class ExpenseReportItem {
         return iconText;
     }
 
-    public int getPrice() {
+    public long getPrice() {
         return price;
     }
 

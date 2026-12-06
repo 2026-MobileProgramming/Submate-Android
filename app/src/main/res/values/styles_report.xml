@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="report_content_horizontal_inset">24dp</dimen>
+    <dimen name="report_header_notification_margin">16dp</dimen>
+    <dimen name="report_heading1_line_height">33.6sp</dimen>
+    <dimen name="report_category_bar_segment_gap">4dp</dimen>
+    <dimen name="report_monthly_legend_item_gap">16dp</dimen>
+
+    <style name="ReportCategoryBar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">8dp</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="ReportText_Heading1" parent="typo_title_b1">
+        <item name="lineHeight">@dimen/report_heading1_line_height</item>
+        <item name="android:textSize">@dimen/text_size_title</item>
+    </style>
+
+    <style name="ReportText_SummaryValue" parent="typo_body_m1">
+        <item name="android:fontFamily">@font/pretendard_bold</item>
+        <item name="lineHeight">27sp</item>
+    </style>
+
+    <style name="ReportText_Body3" parent="typo_body_m2">
+        <item name="lineHeight">24sp</item>
+    </style>
+
+    <style name="ReportText_Body4" parent="typo_body_b3">
+        <item name="lineHeight">19.6sp</item>
+    </style>
+
+    <style name="ReportText_Caption" parent="typo_cap_r1">
+        <item name="lineHeight">15.6sp</item>
+    </style>
+
+    <style name="report_period_chip" parent="subscribe_filter_chip">
+        <item name="android:background">@drawable/bg_report_period_chip</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textAppearance">@style/ReportText_Body3</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+</resources>

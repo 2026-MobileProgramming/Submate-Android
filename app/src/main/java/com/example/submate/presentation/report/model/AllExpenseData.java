@@ -1,11 +1,13 @@
 package com.example.submate.presentation.report.model;
 
+import com.example.submate.domain.model.SubscribeCategory;
+
 import java.util.List;
 
 public class AllExpenseData {
 
     // 전체 누적 지출 금액
-    private final int totalExpense;
+    private final long totalExpense;
 
     // 구독 서비스 개수
     private final int serviceCount;
@@ -17,7 +19,7 @@ public class AllExpenseData {
     private final List<CategoryExpense> categoryExpenses;
 
     public AllExpenseData(
-            int totalExpense,
+            long totalExpense,
             int serviceCount,
             List<YearlyExpense> yearlyExpenses,
             List<CategoryExpense> categoryExpenses
@@ -28,7 +30,7 @@ public class AllExpenseData {
         this.categoryExpenses = categoryExpenses;
     }
 
-    public int getTotalExpense() {
+    public long getTotalExpense() {
         return totalExpense;
     }
 
@@ -48,39 +50,55 @@ public class AllExpenseData {
     public static class YearlyExpense {
 
         private final int year;
-        private final int amount;
+        private final long amount;
+        private final Long expectedAmount;
 
-        public YearlyExpense(int year, int amount) {
+        public YearlyExpense(int year, long amount, Long expectedAmount) {
             this.year = year;
             this.amount = amount;
+            this.expectedAmount = expectedAmount;
         }
 
         public int getYear() {
             return year;
         }
 
-        public int getAmount() {
+        public long getAmount() {
             return amount;
+        }
+
+        public Long getExpectedAmount() {
+            return expectedAmount;
         }
     }
 
     // 카테고리별 지출 데이터
     public static class CategoryExpense {
 
-        private final String categoryName;
-        private final int amount;
+        private final SubscribeCategory category;
+        private final long amount;
+        private final Integer ratio;
 
-        public CategoryExpense(String categoryName, int amount) {
-            this.categoryName = categoryName;
+        public CategoryExpense(SubscribeCategory category, long amount, Integer ratio) {
+            this.category = category;
             this.amount = amount;
+            this.ratio = ratio;
+        }
+
+        public SubscribeCategory getCategory() {
+            return category;
         }
 
         public String getCategoryName() {
-            return categoryName;
+            return category.getLabel();
         }
 
-        public int getAmount() {
+        public long getAmount() {
             return amount;
+        }
+
+        public Integer getRatio() {
+            return ratio;
         }
     }
 }
