@@ -27,6 +27,8 @@ public class ResetPasswordEmailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.resetpassword_email);
 
+        findViewById(R.id.iv_back).setOnClickListener(v -> finish());
+
         EditText etEmail = findViewById(R.id.et_email);
         SubmateButton btnSendCode = findViewById(R.id.btn_send_code);
 

@@ -29,6 +29,8 @@ public class SignupVerifyActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.signup_verify);
 
+        findViewById(R.id.iv_back).setOnClickListener(v -> finish());
+
         String email = getIntent().getStringExtra("email");
 
         EditText etAuthCode = findViewById(R.id.et_auth_code);
