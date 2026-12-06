@@ -1,8 +1,8 @@
 package com.example.submate.presentation.report.view;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -10,7 +10,12 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.core.content.res.ResourcesCompat;
+
 import com.example.submate.R;
+import com.example.submate.domain.model.SubscribeCategory;
+import com.google.android.material.textview.MaterialTextView;
+import com.example.submate.presentation.report.ReportCategoryColors;
 import com.example.submate.presentation.report.model.AllExpenseData;
 
 import java.util.List;
@@ -23,20 +28,11 @@ public class AllCategoryChartRenderer {
             LinearLayout categoryBar,
             LinearLayout categoryListLayout,
             List<AllExpenseData.CategoryExpense> categoryList,
-            int totalExpense,
-            int colorOtt,
-            int colorAi,
-            int colorFood
+            long totalExpense
     ) {
 
         categoryBar.removeAllViews();
         categoryListLayout.removeAllViews();
-
-        int[] categoryColors = {
-                colorOtt,
-                colorAi,
-                colorFood
-        };
 
         if (totalExpense <= 0) {
             return;
@@ -46,24 +42,21 @@ public class AllCategoryChartRenderer {
 
             AllExpenseData.CategoryExpense item = categoryList.get(i);
 
-            int amount = item.getAmount();
+            long amount = item.getAmount();
 
             if (amount <= 0) {
                 continue;
             }
 
-            int percent = Math.round(amount * 100f / totalExpense);
+            Integer ratio = item.getRatio();
+            long percent = ratio != null ? ratio : Math.round(amount * 100.0 / totalExpense);
 
             // 1. 위쪽 비율 막대
             View segment = new View(context);
 
-            GradientDrawable segmentBackground = new GradientDrawable();
-            segmentBackground.setColor(
-                    categoryColors[i % categoryColors.length]
-            );
-            segmentBackground.setCornerRadius(dpToPx(context, 5));
-
-            segment.setBackground(segmentBackground);
+            segment.setBackgroundResource(R.drawable.bg_report_category_bar_segment);
+            segment.setBackgroundTintList(ColorStateList.valueOf(
+                    ReportCategoryColors.getColor(context, item.getCategory())));
 
             LinearLayout.LayoutParams segmentParams =
                     new LinearLayout.LayoutParams(
@@ -72,12 +65,9 @@ public class AllCategoryChartRenderer {
                             amount
                     );
 
-            segmentParams.setMargins(
-                    0,
-                    0,
-                    dpToPx(context, 2),
-                    0
-            );
+            if (categoryBar.getChildCount() > 0) {
+                segmentParams.setMarginStart(dpToPx(context, 4));
+            }
 
             categoryBar.addView(segment, segmentParams);
 
@@ -85,48 +75,49 @@ public class AllCategoryChartRenderer {
             LinearLayout row = new LinearLayout(context);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setMinimumHeight(dpToPx(context, 38));
 
             LinearLayout.LayoutParams rowParams =
                     new LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT,
-                            dpToPx(context, 38)
+                            ViewGroup.LayoutParams.WRAP_CONTENT
                     );
 
+            if (categoryListLayout.getChildCount() > 0) {
+                rowParams.topMargin = dpToPx(context, 4);
+            }
             row.setLayoutParams(rowParams);
 
             // 카테고리 색상 표시
-            TextView categoryBadge = new TextView(context);
-            categoryBadge.setText(item.getCategoryName());
-            categoryBadge.setTypeface(null, Typeface.BOLD);
-            categoryBadge.setTextSize(10);
-            categoryBadge.setTextColor(
-                    item.getCategoryName().equals("OTT")
-                            ? Color.WHITE
-                            : Color.BLACK
-            );
+            boolean isFood = item.getCategory() == SubscribeCategory.FOOD;
+            String categoryName = isFood ? "음식" : item.getCategoryName();
+            TextView categoryBadge = new MaterialTextView(context);
+            categoryBadge.setText(categoryName);
+            categoryBadge.setTextAppearance(R.style.ReportText_Caption);
+            categoryBadge.setTypeface(ResourcesCompat.getFont(context, R.font.pretendard_bold));
+            categoryBadge.setTextColor(Color.WHITE);
             categoryBadge.setGravity(Gravity.CENTER);
 
             GradientDrawable badgeBackground = new GradientDrawable();
             badgeBackground.setColor(
-                    categoryColors[i % categoryColors.length]
+                    ReportCategoryColors.getColor(context, item.getCategory())
             );
-            badgeBackground.setCornerRadius(dpToPx(context, 9));
+            badgeBackground.setCornerRadius(dpToPx(context, 8));
 
             categoryBadge.setBackground(badgeBackground);
 
             LinearLayout.LayoutParams badgeParams =
                     new LinearLayout.LayoutParams(
-                            dpToPx(context, 34),
-                            dpToPx(context, 30)
+                            dpToPx(context, 38),
+                            dpToPx(context, 34)
                     );
 
             row.addView(categoryBadge, badgeParams);
 
             // 카테고리 이름
-            TextView nameText = new TextView(context);
-            nameText.setText(item.getCategoryName());
-            nameText.setTypeface(null, Typeface.BOLD);
-            nameText.setTextSize(11);
+            TextView nameText = new MaterialTextView(context);
+            nameText.setText(categoryName);
+            nameText.setTextAppearance(R.style.ReportText_Body4);
             nameText.setTextColor(
                     context.getResources().getColor(R.color.appblack)
             );
@@ -138,43 +129,47 @@ public class AllCategoryChartRenderer {
                             1
                     );
 
-            nameParams.leftMargin = dpToPx(context, 10);
+            nameParams.setMarginStart(dpToPx(context, 12));
             row.addView(nameText, nameParams);
 
             // 지출 비율
-            TextView percentText = new TextView(context);
+            TextView percentText = new MaterialTextView(context);
             percentText.setText(percent + "%");
-            percentText.setTextSize(10);
+            percentText.setTextAppearance(R.style.ReportText_Caption);
             percentText.setTextColor(
                     context.getResources().getColor(R.color.gray500)
             );
+            percentText.setGravity(Gravity.END);
+            percentText.setMinWidth(dpToPx(context, 32));
 
             LinearLayout.LayoutParams percentParams =
                     new LinearLayout.LayoutParams(
-                            dpToPx(context, 40),
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
                             ViewGroup.LayoutParams.WRAP_CONTENT
                     );
 
+            percentParams.setMarginStart(dpToPx(context, 8));
             row.addView(percentText, percentParams);
 
             // 지출 금액
-            TextView amountText = new TextView(context);
+            TextView amountText = new MaterialTextView(context);
             amountText.setText(
                     String.format(Locale.KOREA, "₩%,d", amount)
             );
-            amountText.setTextSize(11);
-            amountText.setTypeface(null, Typeface.BOLD);
+            amountText.setTextAppearance(R.style.ReportText_Body4);
             amountText.setTextColor(
                     context.getResources().getColor(R.color.appblack)
             );
             amountText.setGravity(Gravity.END);
+            amountText.setMinWidth(dpToPx(context, 75));
 
             LinearLayout.LayoutParams amountParams =
                     new LinearLayout.LayoutParams(
-                            dpToPx(context, 75),
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
                             ViewGroup.LayoutParams.WRAP_CONTENT
                     );
 
+            amountParams.setMarginStart(dpToPx(context, 12));
             row.addView(amountText, amountParams);
 
             categoryListLayout.addView(row);

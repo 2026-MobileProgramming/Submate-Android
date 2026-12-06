@@ -3,25 +3,30 @@ package com.example.submate.presentation.report.model;
 import com.example.submate.domain.model.SubscribeCategory;
 
 import java.util.List;
+import java.util.Map;
 
-public class AnnualExpenseData {
+public final class AnnualExpenseData {
 
-    private final int totalExpense;
+    private final long totalExpense;
+    private final long monthlyAverage;
     private final List<MonthlyExpense> monthlyExpenses;
     private final List<CategoryExpense> categoryExpenses;
 
-    public AnnualExpenseData(
-            int totalExpense,
-            List<MonthlyExpense> monthlyExpenses,
-            List<CategoryExpense> categoryExpenses
-    ) {
+    public AnnualExpenseData(long totalExpense, long monthlyAverage,
+                             List<MonthlyExpense> monthlyExpenses,
+                             List<CategoryExpense> categoryExpenses) {
         this.totalExpense = totalExpense;
+        this.monthlyAverage = monthlyAverage;
         this.monthlyExpenses = monthlyExpenses;
         this.categoryExpenses = categoryExpenses;
     }
 
-    public int getTotalExpense() {
+    public long getTotalExpense() {
         return totalExpense;
+    }
+
+    public long getMonthlyAverage() {
+        return monthlyAverage;
     }
 
     public List<MonthlyExpense> getMonthlyExpenses() {
@@ -32,110 +37,64 @@ public class AnnualExpenseData {
         return categoryExpenses;
     }
 
-    // 월별 지출 데이터
-    public static class MonthlyExpense {
+    public static final class MonthlyExpense {
 
         private final int month;
+        private final long totalExpense;
+        private final boolean future;
+        private final Map<SubscribeCategory, Long> expenses;
 
-        private final int ottExpense;
-        private final int musicExpense;
-        private final int foodExpense;
-        private final int shoppingExpense;
-        private final int aiExpense;
-        private final int digitalContentExpense;
-        private final int etcExpense;
-
-        // 기존 더미 데이터와의 호환성을 위한 생성자
-        public MonthlyExpense(
-                int month,
-                int ottExpense,
-                int aiExpense,
-                int foodExpense
-        ) {
-            this(month, ottExpense, 0, foodExpense, 0, aiExpense, 0, 0);
-        }
-
-        // 7개 카테고리를 사용하는 생성자
-        public MonthlyExpense(
-                int month,
-                int ottExpense,
-                int musicExpense,
-                int foodExpense,
-                int shoppingExpense,
-                int aiExpense,
-                int digitalContentExpense,
-                int etcExpense
-        ) {
+        public MonthlyExpense(int month, long totalExpense, boolean future,
+                              Map<SubscribeCategory, Long> expenses) {
             this.month = month;
-            this.ottExpense = ottExpense;
-            this.musicExpense = musicExpense;
-            this.foodExpense = foodExpense;
-            this.shoppingExpense = shoppingExpense;
-            this.aiExpense = aiExpense;
-            this.digitalContentExpense = digitalContentExpense;
-            this.etcExpense = etcExpense;
+            this.totalExpense = totalExpense;
+            this.future = future;
+            this.expenses = expenses;
         }
 
         public int getMonth() {
             return month;
         }
 
-        public int getOttExpense() {
-            return ottExpense;
+        public long getTotalExpense() {
+            return totalExpense;
         }
 
-        public int getMusicExpense() {
-            return musicExpense;
+        public boolean isFuture() {
+            return future;
         }
 
-        public int getFoodExpense() {
-            return foodExpense;
-        }
-
-        public int getShoppingExpense() {
-            return shoppingExpense;
-        }
-
-        public int getAiExpense() {
-            return aiExpense;
-        }
-
-        public int getDigitalContentExpense() {
-            return digitalContentExpense;
-        }
-
-        public int getEtcExpense() {
-            return etcExpense;
-        }
-
-        public int getTotalExpense() {
-            return ottExpense
-                    + musicExpense
-                    + foodExpense
-                    + shoppingExpense
-                    + aiExpense
-                    + digitalContentExpense
-                    + etcExpense;
+        public long getExpense(SubscribeCategory category) {
+            return expenses.getOrDefault(category, 0L);
         }
     }
 
-    // 카테고리별 지출 데이터
-    public static class CategoryExpense {
+    public static final class CategoryExpense {
 
-        private final String categoryName;
-        private final int amount;
+        private final SubscribeCategory category;
+        private final long amount;
+        private final Integer ratio;
 
-        public CategoryExpense(String categoryName, int amount) {
-            this.categoryName = categoryName;
+        public CategoryExpense(SubscribeCategory category, long amount, Integer ratio) {
+            this.category = category;
             this.amount = amount;
+            this.ratio = ratio;
+        }
+
+        public SubscribeCategory getCategory() {
+            return category;
         }
 
         public String getCategoryName() {
-            return categoryName;
+            return category.getLabel();
         }
 
-        public int getAmount() {
+        public long getAmount() {
             return amount;
+        }
+
+        public Integer getRatio() {
+            return ratio;
         }
     }
 }

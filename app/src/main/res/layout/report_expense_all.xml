@@ -7,14 +7,13 @@
     android:orientation="vertical"
     android:visibility="gone">
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/tvAllExpensePeriod"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
-        android:text="2024.03 ~ 현재"
-        android:textSize="14sp"
-        android:textStyle="bold"
+        android:layout_marginBottom="16dp"
+        android:text="@string/report_period_loading"
+        android:textAppearance="@style/ReportText_Body4"
         android:textColor="@color/appblack"/>
 
     <!-- 전체 누적 금액 + 연도별 그래프 카드 -->
@@ -22,40 +21,41 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="12dp"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="16dp"
         android:background="@drawable/bg_usage_report_card">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="지금까지 총 구독료"
-            android:textSize="11sp"
+            android:textAppearance="@style/ReportText_Caption"
             android:textColor="@color/gray500"/>
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tvAllTotalExpense"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="₩412,300"
-            android:textSize="25sp"
-            android:textStyle="bold"
+            android:textSize="@dimen/text_size_title"
+            android:textAppearance="@style/ReportText_SummaryValue"
             android:textColor="@color/appblack"/>
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tvAllServiceCount"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="구독 서비스 6개"
-            android:textSize="10sp"
+            android:layout_marginTop="4dp"
+            android:textAppearance="@style/ReportText_Caption"
             android:textColor="@color/gray500"/>
 
         <!-- 연도별 막대그래프 -->
         <LinearLayout
             android:id="@+id/layoutAllYearlyChart"
             android:layout_width="match_parent"
-            android:layout_height="120dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:orientation="horizontal"
             android:gravity="bottom|center_horizontal"/>
@@ -68,24 +68,25 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:orientation="vertical"
-        android:padding="14dp"
-        android:background="@color/appwhite">
+        android:paddingStart="16dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp"
+        android:background="@drawable/bg_expense_list_card">
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="카테고리별 누적"
-            android:textSize="13sp"
-            android:textStyle="bold"
+            android:textAppearance="@style/ReportText_Body4"
             android:textColor="@color/appblack"/>
 
         <!-- 카테고리 비율 막대 -->
         <LinearLayout
             android:id="@+id/layoutAllCategoryBar"
-            android:layout_width="match_parent"
-            android:layout_height="7dp"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal"/>
+            style="@style/ReportCategoryBar"
+            android:layout_height="6dp"
+            android:layout_marginTop="8dp" />
 
         <!-- 카테고리별 금액 목록 -->
         <LinearLayout
@@ -104,16 +105,15 @@
         android:layout_marginTop="16dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:padding="12dp"
+        android:padding="16dp"
         android:background="@drawable/bg_report_notice">
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:layout_width="28dp"
             android:layout_height="28dp"
             android:gravity="center"
             android:text="!"
-            android:textSize="16sp"
-            android:textStyle="bold"
+            android:textAppearance="@style/ReportText_Body4"
             android:textColor="@color/appwhite"
             android:background="@drawable/bg_usage_warning_icon"/>
 
@@ -121,23 +121,22 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="8dp"
             android:orientation="vertical">
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="해지한 서비스도 포함돼요"
-                android:textSize="11sp"
-                android:textStyle="bold"
+                android:textAppearance="@style/ReportText_Body4"
                 android:textColor="@color/appblack"/>
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="8dp"
                 android:text="종료된 구독의 지출도 전체 누적에 합산됩니다."
-                android:textSize="9sp"
+                android:textAppearance="@style/ReportText_Caption"
                 android:textColor="@color/gray600"/>
 
         </LinearLayout>

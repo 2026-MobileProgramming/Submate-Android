@@ -2,16 +2,22 @@ package com.example.submate.presentation.report.view;
 
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
+import android.text.Layout;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.Space;
 import android.widget.TextView;
-import android.graphics.Typeface;
+
+import androidx.core.content.res.ResourcesCompat;
 
 import com.example.submate.R;
+import com.google.android.material.textview.MaterialTextView;
+import com.example.submate.presentation.report.ReportCategoryColors;
 import com.example.submate.presentation.report.model.AnnualExpenseData;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -21,24 +27,12 @@ public class AnnualCategoryLegendRenderer {
             Context context,
             LinearLayout legendLayout,
             List<AnnualExpenseData.CategoryExpense> categoryList,
-            int totalExpense,
-            int colorOtt,
-            int colorAi,
-            int colorFood
+            long totalExpense
     ) {
         // 기존 목록 초기화
         legendLayout.removeAllViews();
-
-        // 카테고리별 색상
-        int[] categoryColors = {
-                context.getResources().getColor(R.color.pastel_red),    // OTT
-                context.getResources().getColor(R.color.pastel_purple), // 음악
-                context.getResources().getColor(R.color.pastel_yellow), // 외식
-                context.getResources().getColor(R.color.pastel_green),  // 쇼핑
-                context.getResources().getColor(R.color.pastel_blue),   // AI
-                context.getResources().getColor(R.color.pastel_orange), // 디지털 콘텐츠
-                context.getResources().getColor(R.color.gray500)        // 기타
-        };
+        List<TextView> amountViews = new ArrayList<>(categoryList.size());
+        int amountColumnWidth = 0;
 
         // 카테고리별 목록 생성
         for (int i = 0; i < categoryList.size(); i++) {
@@ -46,21 +40,22 @@ public class AnnualCategoryLegendRenderer {
             AnnualExpenseData.CategoryExpense item =
                     categoryList.get(i);
 
-            int amount = item.getAmount();
+            long amount = item.getAmount();
 
-            int percent = totalExpense > 0
-                    ? Math.round(amount * 100f / totalExpense)
-                    : 0;
+            long percent = item.getRatio() != null
+                    ? item.getRatio()
+                    : totalExpense > 0 ? Math.round(amount * 100.0 / totalExpense) : 0;
 
             // 한 줄을 구성하는 레이아웃
             LinearLayout row = new LinearLayout(context);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setMinimumHeight(dpToPx(context, 20));
 
             LinearLayout.LayoutParams rowParams =
                     new LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT,
-                            dpToPx(context, 24)
+                            ViewGroup.LayoutParams.WRAP_CONTENT
                     );
 
             rowParams.bottomMargin = dpToPx(context, 4);
@@ -72,7 +67,7 @@ public class AnnualCategoryLegendRenderer {
             GradientDrawable dotBackground = new GradientDrawable();
             dotBackground.setShape(GradientDrawable.OVAL);
             dotBackground.setColor(
-                    categoryColors[i % categoryColors.length]
+                    ReportCategoryColors.getColor(context, item.getCategory())
             );
 
             colorDot.setBackground(dotBackground);
@@ -83,14 +78,13 @@ public class AnnualCategoryLegendRenderer {
                             dpToPx(context, 7)
                     );
 
-            dotParams.rightMargin = dpToPx(context, 8);
+            dotParams.setMarginEnd(dpToPx(context, 8));
             row.addView(colorDot, dotParams);
 
             // 카테고리 이름
-            TextView nameText = new TextView(context);
+            TextView nameText = new MaterialTextView(context);
             nameText.setText(item.getCategoryName());
-            nameText.setTypeface(null, Typeface.BOLD);
-            nameText.setTextSize(10);
+            nameText.setTextAppearance(R.style.ReportText_Body4);
             nameText.setTextColor(
                     context.getResources().getColor(R.color.appblack)
             );
@@ -99,15 +93,16 @@ public class AnnualCategoryLegendRenderer {
                     new LinearLayout.LayoutParams(
                             0,
                             ViewGroup.LayoutParams.WRAP_CONTENT,
-                            1
+                            2
                     );
 
             row.addView(nameText, nameParams);
 
             // 지출 비율
-            TextView percentText = new TextView(context);
+            TextView percentText = new MaterialTextView(context);
             percentText.setText(percent + "%");
-            percentText.setTextSize(10);
+            percentText.setTextAppearance(R.style.ReportText_Caption);
+            percentText.setGravity(Gravity.CENTER);
             percentText.setTextColor(
                     context.getResources().getColor(R.color.gray500)
             );
@@ -120,23 +115,30 @@ public class AnnualCategoryLegendRenderer {
 
             row.addView(percentText, percentParams);
 
+            row.addView(new Space(context), new LinearLayout.LayoutParams(0, 0, 1));
+
             // 지출 금액
-            TextView amountText = new TextView(context);
+            TextView amountText = new MaterialTextView(context);
 
             amountText.setText(
                     String.format(Locale.KOREA, "₩%,d", amount)
             );
 
-            amountText.setTextSize(10);
-            amountText.setTypeface(null, Typeface.BOLD);
+            amountText.setTextAppearance(R.style.ReportText_Caption);
+            amountText.setTypeface(ResourcesCompat.getFont(context, R.font.pretendard_bold));
             amountText.setTextColor(
                     context.getResources().getColor(R.color.appblack)
             );
             amountText.setGravity(Gravity.END);
+            int amountWidth = (int) Math.ceil(
+                    Layout.getDesiredWidth(amountText.getText(), amountText.getPaint())
+            ) + amountText.getCompoundPaddingLeft() + amountText.getCompoundPaddingRight();
+            amountColumnWidth = Math.max(amountColumnWidth, amountWidth);
+            amountViews.add(amountText);
 
             LinearLayout.LayoutParams amountParams =
                     new LinearLayout.LayoutParams(
-                            dpToPx(context, 65),
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
                             ViewGroup.LayoutParams.WRAP_CONTENT
                     );
 
@@ -144,6 +146,10 @@ public class AnnualCategoryLegendRenderer {
 
             // 완성된 한 줄을 목록에 추가
             legendLayout.addView(row);
+        }
+
+        for (TextView amountView : amountViews) {
+            amountView.setMinWidth(amountColumnWidth);
         }
     }
 

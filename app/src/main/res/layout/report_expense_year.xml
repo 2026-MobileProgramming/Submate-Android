@@ -6,118 +6,86 @@
     android:orientation="vertical"
     android:visibility="gone">
 
-    <!-- 연간 구독료 요약 카드 -->
+    <!-- 연간 구독료 요약과 월별 그래프 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="12dp"
-        android:background="@drawable/bg_usage_report_card">
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp">
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="올해 총 구독료"
+            android:id="@+id/tvAnnualExpenseTitle"
             android:textColor="@color/gray500"
-            android:textSize="10sp" />
+            android:textAppearance="@style/ReportText_Caption" />
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tvAnnualTotalExpense"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="₩243,000"
             android:textColor="@color/appblack"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:textSize="@dimen/text_size_title"
+            android:textAppearance="@style/ReportText_SummaryValue" />
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tvAnnualAverageExpense"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="월평균 ₩24,300"
             android:textColor="@color/gray500"
-            android:textSize="10sp" />
-
-    </LinearLayout>
-
-    <!-- 월별 지출 그래프 카드 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:orientation="vertical"
-        android:padding="12dp"
-        android:background="@drawable/bg_expense_list_card">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="월별 지출"
-            android:textColor="@color/appblack"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/ReportText_Caption" />
 
         <!-- 데이터가 없을 때 표시 -->
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tvAnnualMonthlyEmpty"
             android:layout_width="match_parent"
             android:layout_height="150dp"
             android:gravity="center"
-            android:text="아직 해당 연도의 결제 내역이 없어요."
+            android:text="@string/report_yearly_empty"
             android:textColor="@color/gray500"
-            android:textSize="11sp"
+            android:textAppearance="@style/ReportText_Caption"
             android:visibility="gone" />
 
         <!-- 그래프 영역 -->
-        <HorizontalScrollView
-            android:id="@+id/scrollAnnualMonthlyChart"
+        <LinearLayout
+            android:id="@+id/layoutAnnualMonthlyChart"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:fillViewport="false"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:id="@+id/layoutAnnualMonthlyChart"
-                android:layout_width="wrap_content"
-                android:layout_height="150dp"
-                android:orientation="horizontal"
-                android:gravity="bottom"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp" />
-
-        </HorizontalScrollView>
+            android:layout_height="156dp"
+            android:layout_marginTop="32dp"
+            android:orientation="horizontal"
+            android:gravity="bottom" />
 
     </LinearLayout>
 
-    <!-- 카테고리별 지출 카드 -->
+    <!-- 카테고리별 누적 카드 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="32dp"
         android:orientation="vertical"
         android:padding="12dp"
         android:background="@drawable/bg_expense_list_card">
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="카테고리별 지출"
+            android:text="카테고리별 누적"
             android:textColor="@color/appblack"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/ReportText_Body4" />
 
         <!-- 데이터가 없을 때 표시 -->
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tvAnnualCategoryEmpty"
             android:layout_width="match_parent"
             android:layout_height="152dp"
             android:gravity="center"
-            android:text="아직 해당 연도의 결제 내역이 없어요."
+            android:text="@string/report_yearly_empty"
             android:textColor="@color/gray500"
-            android:textSize="11sp"
+            android:textAppearance="@style/ReportText_Caption"
             android:visibility="gone" />
 
         <!-- 카테고리 그래프 영역 -->
@@ -127,20 +95,26 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:padding="16dp">
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
 
             <!-- 왼쪽: 도넛 그래프 -->
             <com.example.submate.presentation.report.view.AnnualExpenseDonutView
                 android:id="@+id/annualDonutChart"
-                android:layout_width="120dp"
-                android:layout_height="120dp" />
+                android:layout_width="111dp"
+                android:layout_height="111dp" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
 
             <!-- 오른쪽: 카테고리별 지출 목록 -->
             <LinearLayout
                 android:id="@+id/layoutAnnualCategoryLegend"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_weight="12"
                 android:orientation="vertical"
                 android:layout_marginStart="12dp" />
 

@@ -109,9 +109,9 @@ public class InstalledAppRepositoryImpl implements InstalledAppRepository {
             return "";
         }
         if (!loaded) {
-            // 아직 앱 목록을 읽기 전이면 저장된 값을 쓰고, 다음 호출을 위해 목록을 읽어 둡니다.
+            // 설치 여부는 앱 목록을 불러온 뒤 확인합니다.
             refresh();
-            return item.getPackageName();
+            return "";
         }
         if (item.isLinkedToApp() && findByPackageName(item.getPackageName()) != null) {
             return item.getPackageName();
