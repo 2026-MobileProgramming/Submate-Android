@@ -1,3 +1,5 @@
+<img width="200" alt="logo_big" src="https://github.com/user-attachments/assets/a5e2a81b-a2a7-442d-b6c9-c7148dfee81c" />
+
 # Submate
 
 흩어져 있는 구독 서비스를 한곳에서 관리하는 Android 앱입니다.
